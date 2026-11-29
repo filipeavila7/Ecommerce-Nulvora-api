@@ -11,7 +11,7 @@ public record OrderItemResponse(
         String imageUrl,
         Integer quantity,
 
-        BigDecimal originalPrice,
+        BigDecimal originalprice,
         BigDecimal finalPrice,
 
         BigDecimal originalSubtotal,

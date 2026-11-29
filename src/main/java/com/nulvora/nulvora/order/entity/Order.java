@@ -4,6 +4,7 @@ import com.nulvora.nulvora.common.entity.BaseEntity;
 import com.nulvora.nulvora.coupon.entity.Coupon;
 import com.nulvora.nulvora.orderItens.entity.OrderItem;
 import com.nulvora.nulvora.payment.entity.Payment;
+import com.nulvora.nulvora.shipment.entity.Shipment;
 import com.nulvora.nulvora.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
@@ -61,4 +62,8 @@ public class Order extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "coupon_id")
     private Coupon coupon;
+
+
+    @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)
+    private Shipment shipment;
 }

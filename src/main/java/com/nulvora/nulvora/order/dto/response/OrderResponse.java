@@ -16,7 +16,7 @@ public record OrderResponse(
         BigDecimal promotionDiscount,
         BigDecimal couponDiscount,
 
-        BigDecimal subTotal,
+        BigDecimal subtotal,
         BigDecimal shippingCost,
         BigDecimal total,
 

@@ -3,7 +3,8 @@ package com.nulvora.nulvora.promotions.dto.request;
 
 
 
-import com.nulvora.nulvora.coupon.entity.DiscountType;
+
+import com.nulvora.nulvora.promotions.entity.PromotionDiscountType;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -20,7 +21,7 @@ public record PromotionRequest(
         String description,
 
         @NotNull(message = "O tipo de desconto é obrigatório")
-        DiscountType discountType,
+        PromotionDiscountType discountType,
 
         @NotNull(message = "O valor do desconto é obrigatório")
         @DecimalMin(value = "0.01", message = "O desconto deve ser maior que zero")

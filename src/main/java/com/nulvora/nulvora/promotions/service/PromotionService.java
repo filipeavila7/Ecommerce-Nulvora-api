@@ -9,6 +9,7 @@ import com.nulvora.nulvora.promotions.dto.request.PromotionUpdateRequest;
 import com.nulvora.nulvora.promotions.dto.response.PromotionDetailsResponse;
 import com.nulvora.nulvora.promotions.dto.response.PromotionResponse;
 import com.nulvora.nulvora.promotions.entity.Promotion;
+import com.nulvora.nulvora.promotions.entity.PromotionDiscountType;
 import com.nulvora.nulvora.promotions.mapper.PromotionMapper;
 import com.nulvora.nulvora.promotions.repository.PromotionRepository;
 import lombok.RequiredArgsConstructor;
@@ -56,7 +57,7 @@ public class PromotionService {
         Promotion promotion = promotionMapper.toEntity(request);
 
         // se o desconto for tipo porcentagem, evita ser 100%
-        if (request.discountType() == DiscountType.PERCENTAGE
+        if (request.discountType() == PromotionDiscountType.PERCENTAGE
                 && request.discountValue().compareTo(BigDecimal.valueOf(100)) >= 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"O desconto percentual deve ser inferior a 100%");
         }

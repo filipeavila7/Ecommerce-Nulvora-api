@@ -2,33 +2,34 @@ package com.nulvora.nulvora.shipmentEvent.entity;
 
 import com.nulvora.nulvora.common.entity.BaseEntity;
 import com.nulvora.nulvora.shipment.entity.Shipment;
+import com.nulvora.nulvora.shipment.entity.ShipmentStatus;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(callSuper = true)
 public class ShipmentEvent extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "shipment_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipment_id", nullable = false)
     private Shipment shipment;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private ShipmentStatus status;
+
+    @Column(nullable = false)
+    private String description;
 
     private String location;
 
-    private String description;
-
-    private LocalDateTime eventDate;
+    private Instant occurredAt;
 }

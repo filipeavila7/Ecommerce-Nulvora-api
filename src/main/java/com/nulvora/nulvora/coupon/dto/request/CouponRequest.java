@@ -26,7 +26,7 @@ public record CouponRequest(
 
         @NotNull(message = "O desconto máximo é obrigatório")
         @DecimalMin(value = "0.01", message = "O desconto máximo deve ser maior que zero")
-        BigDecimal maxDiscount,
+        BigDecimal discountValue,
 
         @NotNull(message = "O valor mínimo do pedido é obrigatório")
         @DecimalMin(value = "0.00", message = "O valor mínimo do pedido não pode ser negativo")

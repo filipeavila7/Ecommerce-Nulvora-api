@@ -1,6 +1,6 @@
 package com.nulvora.nulvora.order.mapper;
 
-import com.nulvora.nulvora.coupon.entity.Coupon;
+
 import com.nulvora.nulvora.coupon.mapper.CouponMapper;
 import com.nulvora.nulvora.order.dto.response.OrderCheckoutResponse;
 import com.nulvora.nulvora.order.dto.response.OrderResponse;

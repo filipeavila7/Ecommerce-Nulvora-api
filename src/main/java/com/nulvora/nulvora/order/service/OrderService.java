@@ -4,10 +4,10 @@ package com.nulvora.nulvora.order.service;
 import com.nulvora.nulvora.api.stripe.dto.response.StripeCheckoutResponse;
 import com.nulvora.nulvora.coupon.entity.Coupon;
 import com.nulvora.nulvora.coupon.repository.CouponRepository;
-import com.nulvora.nulvora.coupon.service.CouponService;
 import com.nulvora.nulvora.helper.GlobalHelperService;
 import com.nulvora.nulvora.order.dto.request.OrderRequest;
 import com.nulvora.nulvora.order.dto.response.OrderCheckoutResponse;
+import com.nulvora.nulvora.order.dto.response.OrderResponse;
 import com.nulvora.nulvora.order.entity.Order;
 import com.nulvora.nulvora.order.entity.OrderStatus;
 import com.nulvora.nulvora.order.mapper.OrderMapper;
@@ -21,6 +21,8 @@ import com.nulvora.nulvora.userCoupon.entity.UserCoupon;
 import com.nulvora.nulvora.userCoupon.service.UserCouponService;
 import com.stripe.exception.StripeException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -121,6 +123,12 @@ public class OrderService {
                 savedOrder,
                 checkout.checkoutUrl()
         );
+    }
+
+    // get de todos os pedidos do usuario
+    public Page<OrderResponse> getUserOrders(Pageable pageable) {
+        return orderRepository.findAllByUserId(globalHelperService.getLoggedUser().getId(), pageable)
+                .map(orderMapper::toOrderResponse);
     }
 
     // Valida se o cupom pode ser aplicado
