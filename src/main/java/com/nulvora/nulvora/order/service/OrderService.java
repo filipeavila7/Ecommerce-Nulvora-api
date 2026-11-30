@@ -17,6 +17,7 @@ import com.nulvora.nulvora.orderItens.entity.OrderItem;
 import com.nulvora.nulvora.orderItens.service.OrderItemService;
 import com.nulvora.nulvora.payment.entity.Payment;
 import com.nulvora.nulvora.payment.service.PaymentService;
+import com.nulvora.nulvora.shipment.service.ShipmentService;
 import com.nulvora.nulvora.user.entity.User;
 import com.nulvora.nulvora.userCoupon.entity.UserCoupon;
 import com.nulvora.nulvora.userCoupon.service.UserCouponService;
@@ -44,6 +45,7 @@ public class OrderService {
     private final UserCouponService userCouponService;
     private final PaymentService paymentService;
     private final OrderAssignmentService orderAssignmentService;
+    private final ShipmentService shipmentService;
 
 
     // TODO - fazer integração com API de cálculo de frete
