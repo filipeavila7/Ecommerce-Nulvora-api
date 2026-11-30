@@ -12,6 +12,7 @@ import com.nulvora.nulvora.order.entity.Order;
 import com.nulvora.nulvora.order.entity.OrderStatus;
 import com.nulvora.nulvora.order.mapper.OrderMapper;
 import com.nulvora.nulvora.order.repository.OrderRepository;
+import com.nulvora.nulvora.orderAssignment.service.OrderAssignmentService;
 import com.nulvora.nulvora.orderItens.entity.OrderItem;
 import com.nulvora.nulvora.orderItens.service.OrderItemService;
 import com.nulvora.nulvora.payment.entity.Payment;
@@ -42,6 +43,8 @@ public class OrderService {
     private final CouponRepository couponRepository;
     private final UserCouponService userCouponService;
     private final PaymentService paymentService;
+    private final OrderAssignmentService orderAssignmentService;
+
 
     // TODO - fazer integração com API de cálculo de frete
 
@@ -129,6 +132,33 @@ public class OrderService {
     public Page<OrderResponse> getUserOrders(Pageable pageable) {
         return orderRepository.findAllByUserId(globalHelperService.getLoggedUser().getId(), pageable)
                 .map(orderMapper::toOrderResponse);
+    }
+
+    // enviar pedido
+    @Transactional
+    public void shipOrder(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pedido não encontrado."
+                ));
+
+        // caso o status do pedido seja diferente de processing
+        if (order.getStatus() != OrderStatus.PROCESSING) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido não está pronto para ser enviado."
+            );
+        }
+
+        // finaliza o pedido
+        orderAssignmentService.finishAssignment(orderId);
+
+        // atualiza o status
+        order.setStatus(OrderStatus.SHIPPED);
+
+        // inicia a simulação do envio
+        shipmentService.startShipment(order);
     }
 
     // Valida se o cupom pode ser aplicado

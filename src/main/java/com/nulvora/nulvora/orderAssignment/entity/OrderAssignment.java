@@ -37,4 +37,6 @@ public class OrderAssignment extends BaseEntity {
     private Instant assignedAt; // quando a encomenda foi atribuída
 
     private Instant unassignedAt; // quando ela foi enviada
+
+    private Instant deadlineAt; // data limite para atribuir
 }

@@ -5,6 +5,7 @@ import com.nulvora.nulvora.api.stripe.service.StripePaymentService;
 import com.nulvora.nulvora.order.entity.Order;
 import com.nulvora.nulvora.order.entity.OrderStatus;
 import com.nulvora.nulvora.order.repository.OrderRepository;
+import com.nulvora.nulvora.orderAssignment.service.OrderAssignmentService;
 import com.nulvora.nulvora.payment.entity.Payment;
 import com.nulvora.nulvora.payment.entity.PaymentStatus;
 import com.nulvora.nulvora.payment.repository.PaymentRepository;
@@ -32,8 +33,9 @@ public class PaymentService {
     private final OrderRepository orderRepository;
     private final UserCouponService userCouponService;
     private final ShipmentService shipmentService;
+    private final OrderAssignmentService orderAssignmentService;
 
-    
+
 
 
     // criar pagamento no banco
@@ -102,7 +104,7 @@ public class PaymentService {
         }
     }
 
-
+    // pagamento realizado com sucesso
     private void handleSuccessfulPayment(Session session) {
 
         // Confirma que o pagamento realmente foi aprovado
@@ -133,6 +135,9 @@ public class PaymentService {
 
         // cria o envio
         shipmentService.createShipment(order);
+
+        // manda o pedido para um admin empacotar
+        orderAssignmentService.assignOrder(order);
 
         // Contabiliza a utilização do cupom, caso exista
         if (order.getCoupon() != null) {
