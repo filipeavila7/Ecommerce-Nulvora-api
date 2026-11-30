@@ -8,6 +8,7 @@ import com.nulvora.nulvora.order.repository.OrderRepository;
 import com.nulvora.nulvora.payment.entity.Payment;
 import com.nulvora.nulvora.payment.entity.PaymentStatus;
 import com.nulvora.nulvora.payment.repository.PaymentRepository;
+import com.nulvora.nulvora.shipment.service.ShipmentService;
 import com.nulvora.nulvora.userCoupon.service.UserCouponService;
 import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.exception.StripeException;
@@ -30,6 +31,9 @@ public class PaymentService {
     private final StripePaymentService stripePaymentService;
     private final OrderRepository orderRepository;
     private final UserCouponService userCouponService;
+    private final ShipmentService shipmentService;
+
+    
 
 
     // criar pagamento no banco
@@ -126,6 +130,9 @@ public class PaymentService {
         // Atualiza o Order relacionado
         Order order = payment.getOrder();
         order.setStatus(OrderStatus.PAID);
+
+        // cria o envio
+        shipmentService.createShipment(order);
 
         // Contabiliza a utilização do cupom, caso exista
         if (order.getCoupon() != null) {
