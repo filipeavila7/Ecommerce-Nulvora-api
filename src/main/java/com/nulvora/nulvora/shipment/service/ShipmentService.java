@@ -1,12 +1,18 @@
 package com.nulvora.nulvora.shipment.service;
 
+import com.nulvora.nulvora.helper.GlobalHelperService;
 import com.nulvora.nulvora.order.entity.Order;
 import com.nulvora.nulvora.order.entity.OrderStatus;
+import com.nulvora.nulvora.shipment.dto.response.ShipmentResponse;
 import com.nulvora.nulvora.shipment.entity.Shipment;
 import com.nulvora.nulvora.shipment.entity.ShipmentStatus;
+import com.nulvora.nulvora.shipment.mapper.ShipmentMapper;
 import com.nulvora.nulvora.shipment.repository.ShipmentRepository;
 import com.nulvora.nulvora.shipmentEvent.service.ShipmentEventService;
+import com.nulvora.nulvora.user.entity.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -20,10 +26,40 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class ShipmentService {
+public class ShipmentService { // TODO - faltando testar
 
     private final ShipmentRepository shipmentRepository;
     private final ShipmentEventService shipmentEventService;
+    private final GlobalHelperService globalHelperService;
+    private final ShipmentMapper shipmentMapper;
+
+
+    // get todos os envios do usuario
+    public Page<ShipmentResponse> getMyShipments(
+            Boolean delivered,
+            Pageable pageable
+    ) {
+        User user = globalHelperService.getLoggedUser();
+
+        List<ShipmentStatus> statuses = delivered
+                ? List.of(ShipmentStatus.DELIVERED)
+                : List.of(
+                ShipmentStatus.PREPARING,
+                ShipmentStatus.IN_TRANSIT,
+                ShipmentStatus.AT_DISTRIBUTION_CENTER,
+                ShipmentStatus.OUT_FOR_DELIVERY
+        );
+
+        Page<Shipment> shipments =
+                shipmentRepository.findAllByOrderUserIdAndStatusIn(
+                        user.getId(),
+                        statuses,
+                        pageable
+                );
+
+        return shipments.map(shipmentMapper::toResponse);
+    }
+
 
     // gera o envio do usuario (status = preparing, antes do admin enviar o pedido de fato)
     @Transactional
@@ -53,6 +89,7 @@ public class ShipmentService {
 
         shipment.setStatus(ShipmentStatus.IN_TRANSIT);
         shipment.setShippedAt(now);
+        shipment.setEstimatedDeliveryAt(now.plus(3, ChronoUnit.DAYS));
         shipment.setNextEventAt(now.plus(1, ChronoUnit.MINUTES));
 
         // cria o primeiro evento

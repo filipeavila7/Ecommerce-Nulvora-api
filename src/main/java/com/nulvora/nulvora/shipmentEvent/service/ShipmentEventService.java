@@ -1,18 +1,29 @@
 package com.nulvora.nulvora.shipmentEvent.service;
 
+import com.nulvora.nulvora.helper.GlobalHelperService;
 import com.nulvora.nulvora.shipment.entity.Shipment;
 import com.nulvora.nulvora.shipment.entity.ShipmentStatus;
+import com.nulvora.nulvora.shipment.repository.ShipmentRepository;
+import com.nulvora.nulvora.shipmentEvent.dto.response.ShipmentEventResponse;
 import com.nulvora.nulvora.shipmentEvent.entity.ShipmentEvent;
+import com.nulvora.nulvora.shipmentEvent.mapper.ShipmentEventMapper;
 import com.nulvora.nulvora.shipmentEvent.repository.ShipmentEventRepository;
+import com.nulvora.nulvora.user.entity.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class ShipmentEventService {
     private final ShipmentEventRepository shipmentEventRepository;
+    private final GlobalHelperService globalHelperService;
+    private final ShipmentRepository shipmentRepository;
+    private final ShipmentEventMapper shipmentEventMapper;
 
     // criar evento de envio
     public void createEvent(Shipment shipment, ShipmentStatus shipmentStatus, String location,
@@ -26,5 +37,25 @@ public class ShipmentEventService {
         shipmentEvent.setOccurredAt(Instant.now());
 
         shipmentEventRepository.save(shipmentEvent);
+    }
+
+    // get de todos os eventos de un envio
+    public List<ShipmentEventResponse> getShipmentEvents(Long shipmentId) {
+
+        User user = globalHelperService.getLoggedUser();
+
+        // pega o envio do usuario logado
+        Shipment shipment = shipmentRepository
+                .findByIdAndOrderUserId(shipmentId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Envio não encontrado."
+                ));
+
+        return shipmentEventRepository
+                .findAllByShipmentIdOrderByOccurredAtAsc(shipment.getId())
+                .stream()
+                .map(shipmentEventMapper::toResponse)
+                .toList();
     }
 }
