@@ -7,15 +7,22 @@ import com.nulvora.nulvora.user.dto.response.UserSuperAdminResponse;
 import com.nulvora.nulvora.user.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import com.nulvora.nulvora.upload.utils.MediaUtils;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
     User toEntity(UserRequest request);
 
-    @Mapping(source = "profile.profileUrlImg", target = "profileImageUrl")
+    @Mapping(
+            target = "profileImageUrl",
+            expression = "java(MediaUtils.toPublicUrl(user.getProfile().getProfileUrlImg()))"
+    )
     UserResponse toUserResponse(User user);
 
-    @Mapping(source = "profile.profileUrlImg", target = "profileImageUrl")
+    @Mapping(
+            target = "profileImageUrl",
+            expression = "java(MediaUtils.toPublicUrl(user.getProfile().getProfileUrlImg()))"
+    )
     @Mapping(source = "userRole", target = "role")
     UserSuperAdminResponse toSuperUserResponse(User user);
 

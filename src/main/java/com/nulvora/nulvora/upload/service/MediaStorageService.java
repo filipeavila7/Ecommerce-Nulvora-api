@@ -1,5 +1,6 @@
 package com.nulvora.nulvora.upload.service;
 
+import org.apache.tika.Tika;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,19 +52,29 @@ public class MediaStorageService {
             throw new RuntimeException("Erro ao salvar arquivo", e);
         }
     }
-
     private void validateFile(MultipartFile file) {
 
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Arquivo não pode ser vazio");
+            throw new IllegalArgumentException("Arquivo vazio");
         }
 
         if (file.getSize() > MAX_FILE_SIZE) {
-            throw new IllegalArgumentException("Arquivo excede o limite de 5 MB");
+            throw new IllegalArgumentException("Arquivo excede 5 MB");
         }
 
-        if (!ALLOWED_TYPES.contains(file.getContentType())) {
-            throw new IllegalArgumentException("Formato de arquivo não permitido");
+        try {
+            Tika tika = new Tika();
+
+            String detectedType = tika.detect(file.getBytes());
+
+            if (!ALLOWED_TYPES.contains(detectedType)) {
+                throw new IllegalArgumentException(
+                        "Formato de arquivo não permitido"
+                );
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Erro ao verificar arquivo", e);
         }
     }
 

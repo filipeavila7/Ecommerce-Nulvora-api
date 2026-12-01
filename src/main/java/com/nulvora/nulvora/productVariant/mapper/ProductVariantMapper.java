@@ -9,10 +9,12 @@ import com.nulvora.nulvora.productVariant.dto.response.ProductVariantAttributesR
 import com.nulvora.nulvora.productVariant.dto.response.ProductVariantCartResponse;
 import com.nulvora.nulvora.productVariant.dto.response.ProductVariantResponse;
 import com.nulvora.nulvora.productVariant.entity.ProductVariant;
+import com.nulvora.nulvora.upload.utils.MediaUtils;
 import com.nulvora.nulvora.variantAttribute.entity.VariantAttribute;
 import org.mapstruct.*;
 
 import java.util.List;
+import com.nulvora.nulvora.upload.utils.MediaUtils;
 
 @Mapper(componentModel = "spring")
 public interface ProductVariantMapper {
@@ -46,6 +48,7 @@ public interface ProductVariantMapper {
                 .filter(ProductImg::isPrimary)
                 .map(ProductImg::getImageUrl)
                 .findFirst()
+                .map(MediaUtils::toPublicUrl)
                 .orElse(null);
     }
 
@@ -93,5 +96,10 @@ public interface ProductVariantMapper {
     );
 
     @Mapping(target = "primary", source = "primary")
+    @Mapping(
+            target = "imageUrl",
+            expression = "java(MediaUtils.toPublicUrl(productImg.getImageUrl()))"
+    )
     ProductImgResponse toImgResponse(ProductImg productImg);
+
 }

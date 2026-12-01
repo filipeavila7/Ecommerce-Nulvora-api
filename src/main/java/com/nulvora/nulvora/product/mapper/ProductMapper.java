@@ -9,6 +9,7 @@ import com.nulvora.nulvora.productAttributeOption.entity.ProductAttributeOption;
 import com.nulvora.nulvora.productKeywords.entity.ProductKeyword;
 import com.nulvora.nulvora.productVariant.mapper.ProductVariantMapper;
 import org.mapstruct.*;
+import com.nulvora.nulvora.upload.utils.MediaUtils;
 
 @Mapper(componentModel = "spring",  uses = {ProductVariantMapper.class})
 public interface ProductMapper {
@@ -17,6 +18,10 @@ public interface ProductMapper {
     Product toEntity(ProductRequest request);
 
     // transformar produto em productResponse
+    @Mapping(
+            target = "imageUrl",
+            expression = "java(MediaUtils.toPublicUrl(product.getImageUrl()))"
+    )
     @Mapping(target = "attributes", source = "productAttributes")
     @Mapping(target = "categoryName", source = "category.name")
     @Mapping(target = "isActive", source = "active")
