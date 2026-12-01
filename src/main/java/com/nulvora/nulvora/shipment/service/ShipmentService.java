@@ -186,7 +186,7 @@ public class ShipmentService { // TODO - faltando testar
         }
     }
 
-
+    // gerar codigo de envio fictício
     private String generateTrackingCode() {
         return "NV-" + UUID.randomUUID()
                 .toString()

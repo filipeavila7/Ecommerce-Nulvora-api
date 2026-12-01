@@ -2,5 +2,6 @@ package com.nulvora.nulvora.user.entity;
 
 public enum UserRole {
     CLIENT,
-    ADMIN
+    ADMIN,
+    SUPER_ADMIN
 }

@@ -35,6 +35,7 @@ public class OrderAssignmentService {
     private final GlobalHelperService globalHelperService;
     private final OrderAssignedMapper orderAssignedMapper;
 
+    // TODO - faltando criar os endpoints
     // TODO - futuramente criar notificações de ocorrência caso o prazo vence
     // TODO - a notificação deve ser enviada para o usuario atribuido do pedido e o superAdmin
 
