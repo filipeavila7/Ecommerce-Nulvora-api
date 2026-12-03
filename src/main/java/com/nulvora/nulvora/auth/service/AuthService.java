@@ -103,7 +103,7 @@ public class AuthService {
     private TokenResponse generateToken(User user) {
         String accessToken = jwtService.generateAccessToken(
                 user.getEmail(),
-                user.getUserRole().name()
+                user.getRole().name()
         );
 
         String refreshToken =
@@ -126,7 +126,7 @@ public class AuthService {
 
         String accessToken = jwtService.generateAccessToken(
                 rotated.user().getEmail(),
-                rotated.user().getUserRole().name()
+                rotated.user().getRole().name()
         );
 
         return new TokenResponse(

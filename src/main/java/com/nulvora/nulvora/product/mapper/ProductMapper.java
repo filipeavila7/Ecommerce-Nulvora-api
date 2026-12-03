@@ -11,7 +11,7 @@ import com.nulvora.nulvora.productVariant.mapper.ProductVariantMapper;
 import org.mapstruct.*;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
 
-@Mapper(componentModel = "spring",  uses = {ProductVariantMapper.class})
+@Mapper(componentModel = "spring",  uses = {ProductVariantMapper.class},  imports = MediaUtils.class)
 public interface ProductMapper {
 
     // transformar dto em entidade

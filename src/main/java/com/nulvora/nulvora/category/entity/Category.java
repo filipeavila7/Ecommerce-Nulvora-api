@@ -20,6 +20,8 @@ public class Category {
     @Column(nullable = false)
     private String name;
 
+    private String imageUrl;
+
     private boolean active = true;
 
     @OneToMany(mappedBy = "category")

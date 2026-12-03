@@ -20,7 +20,8 @@ public class MediaStorageService {
     private static final Set<String> ALLOWED_TYPES = Set.of(
             "image/jpeg",
             "image/png",
-            "image/webp"
+            "image/webp",
+            "image/jpg"
     );
 
     private final Path uploadDirectory = Paths.get("./uploads")

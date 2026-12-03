@@ -16,7 +16,7 @@ import org.mapstruct.*;
 import java.util.List;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring",  imports = MediaUtils.class)
 public interface ProductVariantMapper {
 
 

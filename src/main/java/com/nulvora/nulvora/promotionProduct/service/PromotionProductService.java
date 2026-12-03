@@ -2,7 +2,9 @@ package com.nulvora.nulvora.promotionProduct.service;
 
 import com.nulvora.nulvora.category.repository.CategoryRepository;
 import com.nulvora.nulvora.helper.GlobalHelperService;
+import com.nulvora.nulvora.product.dto.response.ProductResponse;
 import com.nulvora.nulvora.product.entity.Product;
+import com.nulvora.nulvora.product.mapper.ProductMapper;
 import com.nulvora.nulvora.product.repository.ProductRepository;
 import com.nulvora.nulvora.promotionProduct.dto.response.PromotionProductDetailsResponse;
 import com.nulvora.nulvora.promotionProduct.dto.response.PromotionProductResponse;
@@ -34,6 +36,7 @@ public class PromotionProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final PromotionRepository promotionRepository;
+    private final ProductMapper productMapper;
 
 
     // retorna todos os produtos relacionado à uma promoção
@@ -52,6 +55,20 @@ public class PromotionProductService {
         return promotionProductRepository
                 .findAllByPromotionId(promotionId, pageable)
                 .map(promotionProductMapper::toPromotionProductDetailsResponse);
+    }
+
+
+    public List<ProductResponse> getPromotionalProducts(Pageable pageable) {
+        LocalDateTime now = LocalDateTime.now();
+
+        List<Product> products = promotionProductRepository.findPromotionalProducts(
+                now,
+                pageable
+        );
+
+        return products.stream()
+                .map(productMapper::toProductResponse)
+                .toList();
     }
 
     // adicionar uma promoção a um produto ou substituir promoção ja existente

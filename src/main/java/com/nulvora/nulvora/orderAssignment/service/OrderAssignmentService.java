@@ -5,7 +5,7 @@ import com.nulvora.nulvora.order.entity.Order;
 import com.nulvora.nulvora.order.entity.OrderStatus;
 import com.nulvora.nulvora.orderAssignment.dto.response.OrderAssignedResponse;
 import com.nulvora.nulvora.orderAssignment.entity.OrderAssignment;
-import com.nulvora.nulvora.orderAssignment.mapper.OrderAssignedMapper;
+import com.nulvora.nulvora.orderAssignment.mapper.OrderAssignmentMapper;
 import com.nulvora.nulvora.orderAssignment.repository.OrderAssignmentRepository;
 import com.nulvora.nulvora.user.entity.User;
 import com.nulvora.nulvora.user.entity.UserRole;
@@ -33,7 +33,7 @@ public class OrderAssignmentService {
     private final OrderAssignmentRepository orderAssignmentRepository;
     private final UserRepository userRepository;
     private final GlobalHelperService globalHelperService;
-    private final OrderAssignedMapper orderAssignedMapper;
+    private final OrderAssignmentMapper orderAssignedMapper;
 
     // TODO - faltando criar os endpoints
     // TODO - futuramente criar notificações de ocorrência caso o prazo vence

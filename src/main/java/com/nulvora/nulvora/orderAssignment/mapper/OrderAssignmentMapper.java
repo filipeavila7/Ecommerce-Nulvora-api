@@ -11,7 +11,7 @@ import org.mapstruct.Mapping;
         componentModel = "spring",
         uses = {OrderMapper.class, UserMapper.class}
 )
-public interface OrderAssignedMapper {
+public interface OrderAssignmentMapper {
 
     @Mapping(target = "order", source = "order")
     OrderAssignedResponse toResponse(OrderAssignment assignment);

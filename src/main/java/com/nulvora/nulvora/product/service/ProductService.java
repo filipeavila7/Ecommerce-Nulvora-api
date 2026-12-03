@@ -132,7 +132,6 @@ public class ProductService {
 
 
     // pesquisar produtos pelo nome, descrição, sku e keywords
-
     public Page<ProductSumaryResponse> search(
             String search,
             Pageable pageable
@@ -170,6 +169,8 @@ public class ProductService {
         ));
     }
 
+
+    //
 
 
 

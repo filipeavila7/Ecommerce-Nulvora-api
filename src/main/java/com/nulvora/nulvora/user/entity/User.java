@@ -35,7 +35,7 @@ public class User  {
     private String name;
 
     @Enumerated(EnumType.STRING)
-    private UserRole userRole = UserRole.CLIENT;
+    private UserRole role = UserRole.CLIENT;
 
     @OneToOne(mappedBy = "user")
     private Profile profile;

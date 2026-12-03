@@ -57,6 +57,7 @@ public class UserService {
         // salva
         User savedUser = userRepository.save(user);
 
+
         // cria um carrinho pro usuario
         cartService.createCartForUser(savedUser);
 
