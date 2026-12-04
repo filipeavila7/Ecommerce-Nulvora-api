@@ -17,6 +17,7 @@ import com.nulvora.nulvora.orderItens.entity.OrderItem;
 import com.nulvora.nulvora.orderItens.service.OrderItemService;
 import com.nulvora.nulvora.payment.entity.Payment;
 import com.nulvora.nulvora.payment.service.PaymentService;
+import com.nulvora.nulvora.productVariant.service.ProductVariantService;
 import com.nulvora.nulvora.shipment.service.ShipmentService;
 import com.nulvora.nulvora.user.entity.User;
 import com.nulvora.nulvora.userCoupon.entity.UserCoupon;
@@ -32,6 +33,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -39,96 +41,43 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final GlobalHelperService globalHelperService;
-    private final OrderItemService orderItemService;
     private final OrderMapper orderMapper;
-    private final CouponRepository couponRepository;
     private final UserCouponService userCouponService;
     private final PaymentService paymentService;
     private final OrderAssignmentService orderAssignmentService;
     private final ShipmentService shipmentService;
+    private final OrderCreationService orderCreationService;
+    private final OrderFailureService orderFailureService;
 
 
     // TODO - fazer integração com API de cálculo de frete
     // FIXME - adicionar verificação de estoque disponível antes de criar o pedido
 
-    @Transactional(rollbackFor = StripeException.class)
-    public OrderCheckoutResponse createOrder(OrderRequest request) throws StripeException {
+    public OrderCheckoutResponse createOrder(OrderRequest request)
+            throws StripeException {
 
-        User loggedUser = globalHelperService.getLoggedUser();
+        // Cria o pedido e o pagamento dentro de uma transação.
+        // Quando retornar, o commit já terá acontecido.
+        Payment payment = orderCreationService.createOrder(request);
 
-        // Cria o pedido
-        Order order = new Order();
-        order.setUser(loggedUser);
-        order.setStatus(OrderStatus.PENDING);
+        try {
 
-        // Valor padrão de frete por enquanto
-        order.setShippingCost(BigDecimal.TEN);
+            // Inicializa o pagamento fora da transação de criação.
+            StripeCheckoutResponse checkout =
+                    paymentService.initializePayment(payment);
 
-        // Inicializa os valores financeiros
-        BigDecimal originalSubtotal = BigDecimal.ZERO;
-        BigDecimal subtotal = BigDecimal.ZERO;
-        BigDecimal promotionDiscount = BigDecimal.ZERO;
-
-        // Cria os itens e consolida seus valores
-        for (int i = 0; i < request.items().size(); i++) {
-
-            OrderItem orderItem = orderItemService.createOrderItem(
-                    order,
-                    request.items().get(i)
+            return orderMapper.toOrderCheckoutResponse(
+                    payment.getOrder(),
+                    checkout.checkoutUrl()
             );
 
-            originalSubtotal = originalSubtotal.add(
-                    orderItem.getOriginalSubtotal()
-            );
+        } catch (StripeException exception) {
 
-            subtotal = subtotal.add(
-                    orderItem.getSubtotal()
+            orderFailureService.handlePaymentInitializationFailure(
+                    payment.getOrder().getId()
             );
-
-            promotionDiscount = promotionDiscount.add(
-                    orderItem.getTotalDiscount()
-            );
+            throw exception;
         }
-
-        // Registra os valores consolidados dos itens
-        order.setOriginalSubtotal(originalSubtotal);
-        order.setPromotionDiscount(promotionDiscount);
-        order.setSubtotal(subtotal);
-
-        // Inicializa o desconto do cupom
-        order.setCouponDiscount(BigDecimal.ZERO);
-
-        // Calcula o total inicial: subtotal + frete
-        order.setTotal(
-                subtotal.add(order.getShippingCost())
-        );
-
-        // Caso tenha cupom aplicado
-        if (request.couponCode() != null && !request.couponCode().isBlank()) {
-
-            Coupon coupon = couponRepository.findByCode(request.couponCode())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Cupom não encontrado"
-                    ));
-
-            applyCoupon(order, coupon);
-        }
-
-        // Salva o pedido
-        Order savedOrder = orderRepository.save(order);
-
-        // Cria o registro de pagamento
-        Payment payment = paymentService.createPayment(savedOrder);
-
-        // Inicializa o pagamento no Stripe
-        StripeCheckoutResponse checkout =
-                paymentService.initializePayment(payment);
-
-        return orderMapper.toOrderCheckoutResponse(
-                savedOrder,
-                checkout.checkoutUrl()
-        );
     }
 
     // get de todos os pedidos do usuario

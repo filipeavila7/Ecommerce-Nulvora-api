@@ -107,39 +107,61 @@ public class PaymentService {
     // pagamento realizado com sucesso
     private void handleSuccessfulPayment(Session session) {
 
-        // Confirma que o pagamento realmente foi aprovado
+        // Confirma que o pagamento realmente foi aprovado.
         if (!"paid".equals(session.getPaymentStatus())) {
             return;
         }
 
-        // Localiza o pagamento pela Checkout Session
-        Payment payment = paymentRepository
-                .findByStripeCheckoutSessionId(session.getId())
+        // Descobre o pedido sem carregar a entidade Payment.
+        Long orderId = paymentRepository
+                .findOrderIdByStripeCheckoutSessionId(session.getId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Pagamento não encontrado para a sessão: " + session.getId()
                 ));
 
-        // Evita processar novamente um pagamento já aprovado
+        // Primeiro bloqueia o pedido.
+        Order order = orderRepository.findByIdWithLock(orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pedido não encontrado: " + orderId
+                ));
+
+        // Depois bloqueia o pagamento.
+        Payment payment = paymentRepository
+                .findByStripeCheckoutSessionIdWithLock(session.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pagamento não encontrado."
+                ));
+
+        // Evita processar novamente um pagamento já aprovado.
         if (payment.getStatus() == PaymentStatus.SUCCEEDED) {
             return;
         }
 
-        // Atualiza o Payment
+        // Não aceita confirmar pedidos cuja reserva já foi liberada.
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new IllegalStateException(
+                    "Pagamento confirmado, mas o pedido não está mais pendente. " +
+                            "É necessário tratar o estorno. Pedido: " + orderId
+            );
+        }
+
+        // Atualiza o Payment.
         payment.setStripePaymentIntentId(session.getPaymentIntent());
         payment.setStatus(PaymentStatus.SUCCEEDED);
 
-        // Atualiza o Order relacionado
-        Order order = payment.getOrder();
+        // Atualiza o Order.
         order.setStatus(OrderStatus.PAID);
 
-        // cria o envio
+        // Cria o envio.
         shipmentService.createShipment(order);
 
-        // manda o pedido para um admin empacotar
+        // Atribui o pedido a um admin.
         orderAssignmentService.assignOrder(order);
 
-        // Contabiliza a utilização do cupom, caso exista
+        // Contabiliza a utilização do cupom, caso exista.
         if (order.getCoupon() != null) {
             userCouponService.registerUsage(
                     order.getUser().getId(),

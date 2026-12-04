@@ -7,5 +7,6 @@ public enum OrderStatus {
     SHIPPED,             // Pedido enviado
     DELIVERED,           // Pedido entregue
     CANCELED,            // Pedido cancelado
-    PAYMENT_FAILED       // Pagamento recusado ou falhou
+    PAYMENT_FAILED,      // Pagamento recusado ou falhou
+    EXPIRED              // Prazo para pagamento expirado
 }

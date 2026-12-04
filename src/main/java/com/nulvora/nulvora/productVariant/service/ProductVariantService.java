@@ -1,6 +1,8 @@
 package com.nulvora.nulvora.productVariant.service;
 
 import com.nulvora.nulvora.helper.GlobalHelperService;
+import com.nulvora.nulvora.orderItens.dto.request.OrderItemRequest;
+import com.nulvora.nulvora.orderItens.entity.OrderItem;
 import com.nulvora.nulvora.product.entity.Product;
 import com.nulvora.nulvora.productAttributeOption.service.ProductAttributeOptionService;
 import com.nulvora.nulvora.productImg.dto.request.ProductImgUpdateRequest;
@@ -23,7 +25,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -142,6 +148,89 @@ public class ProductVariantService {
         ProductImg variantImg = productImgService.updateVariantImgs(productVariant.getId(), request);
 
         return productVariantMapper.toImgResponse(variantImg);
+    }
+
+    @Transactional
+    public void validateAndDecreaseStock(List<OrderItemRequest> items) {
+
+        Map<Long, Integer> requestedQuantities = items.stream()
+                .collect(Collectors.groupingBy(
+                        OrderItemRequest::productVariantId,
+                        Collectors.summingInt(OrderItemRequest::quantity)
+                ));
+
+        Map<Long, ProductVariant> variants = new LinkedHashMap<>();
+
+        requestedQuantities.keySet().stream()
+                .sorted()
+                .forEach(id -> {
+                    ProductVariant variant = productVariantRepository
+                            .findByIdWithLock(id)
+                            .orElseThrow(() -> new RuntimeException(
+                                    "Variante não encontrada ou inativa."
+                            ));
+
+                    variants.put(id, variant);
+                });
+
+        // Validar todas as quantidades antes de alterar o estoque.
+        for (Map.Entry<Long, Integer> entry : requestedQuantities.entrySet()) {
+
+            ProductVariant variant = variants.get(entry.getKey());
+
+            if (variant.getStockQuantity() < entry.getValue()) {
+                throw new RuntimeException(
+                        "Estoque insuficiente para a variante: " + variant.getId()
+                );
+            }
+        }
+
+        // Decrementar a quantidade solicitada de cada variante.
+        for (Map.Entry<Long, Integer> entry : requestedQuantities.entrySet()) {
+
+            ProductVariant variant = variants.get(entry.getKey());
+
+            variant.setStockQuantity(
+                    variant.getStockQuantity() - entry.getValue()
+            );
+        }
+    }
+
+    @Transactional
+    public void restoreStock(List<OrderItem> orderItems) {
+
+        // Agrupa as quantidades por variante.
+        Map<Long, Integer> quantities = orderItems.stream()
+                .collect(Collectors.groupingBy(
+                        item -> item.getProductVariant().getId(),
+                        Collectors.summingInt(OrderItem::getQuantity)
+                ));
+
+        // Bloqueia as variantes em ordem crescente de ID.
+        // Isso ajuda a evitar deadlocks.
+        Map<Long, ProductVariant> variants = new LinkedHashMap<>();
+
+        quantities.keySet().stream()
+                .sorted()
+                .forEach(id -> {
+                    ProductVariant variant = productVariantRepository
+                            .findByIdWithLockForUpdate(id)
+                            .orElseThrow(() -> new RuntimeException(
+                                    "Variante não encontrada: " + id
+                            ));
+
+                    variants.put(id, variant);
+                });
+
+        // Devolve o estoque.
+        for (Map.Entry<Long, Integer> entry : quantities.entrySet()) {
+
+            ProductVariant variant = variants.get(entry.getKey());
+
+            variant.setStockQuantity(
+                    variant.getStockQuantity() + entry.getValue()
+            );
+        }
     }
 
     // gerar sku aleatório

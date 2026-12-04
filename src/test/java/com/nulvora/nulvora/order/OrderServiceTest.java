@@ -127,13 +127,13 @@ class OrderServiceTest {
 
         assertSame(expectedResponse, result);
 
-        System.out.println("Subtotal: " + savedOrder.getSubTotal());
+        System.out.println("Subtotal: " + savedOrder.getSubtotal());
         System.out.println("Frete: " + savedOrder.getShippingCost());
         System.out.println("Total: " + savedOrder.getTotal());
 
         assertEquals(
                 0,
-                new BigDecimal("100.00").compareTo(savedOrder.getSubTotal())
+                new BigDecimal("100.00").compareTo(savedOrder.getSubtotal())
         );
 
         assertEquals(
