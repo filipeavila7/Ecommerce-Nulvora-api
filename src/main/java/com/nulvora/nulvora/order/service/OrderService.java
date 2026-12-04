@@ -49,6 +49,7 @@ public class OrderService {
 
 
     // TODO - fazer integração com API de cálculo de frete
+    // FIXME - adicionar verificação de estoque disponível antes de criar o pedido
 
     @Transactional(rollbackFor = StripeException.class)
     public OrderCheckoutResponse createOrder(OrderRequest request) throws StripeException {
