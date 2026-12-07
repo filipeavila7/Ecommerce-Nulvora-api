@@ -16,3 +16,4 @@ public record ProductAttributeRequest(
         List<@NotBlank @Size(max = 100, min = 2) String> options
 ) {
 }
+

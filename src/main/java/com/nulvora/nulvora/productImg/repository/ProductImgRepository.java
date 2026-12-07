@@ -22,4 +22,15 @@ public interface ProductImgRepository extends JpaRepository<ProductImg, Long> {
       AND img.primary = true
 """)
     void removePrimaryFromOthers(Long variantId, Long imageId);
+
+    @Modifying
+    @Query("""
+    UPDATE ProductImg img
+    SET img.primary = false
+    WHERE img.productVariant.id = :variantId
+    AND img.primary = true
+""")
+    void removePrimaryFromVariant(Long variantId);
 }
+
+

@@ -7,6 +7,7 @@ public record ProductSumaryResponse(
         String name,
         String imageUrl,
         BigDecimal minorPrice,
-        BigDecimal promotionalPrice
+        BigDecimal promotionalPrice,
+        BigDecimal discountValue
 ) {
 }

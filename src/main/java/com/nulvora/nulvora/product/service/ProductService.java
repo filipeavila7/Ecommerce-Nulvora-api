@@ -201,7 +201,7 @@ public class ProductService {
                     promotionService.calculatePromotionDiscount(minorPrice, discount)
             );
 
-            return toSummary(product, minorPrice, promotionalPrice);
+            return toSummary(product, minorPrice, promotionalPrice, discount);
         });
     }
 
@@ -209,14 +209,16 @@ public class ProductService {
     private ProductSumaryResponse toSummary(
             Product product,
             BigDecimal minorPrice,
-            BigDecimal promotionalPrice
+            BigDecimal promotionalPrice,
+            BigDecimal discountValue
     ) {
         return new ProductSumaryResponse(
                 product.getId(),
                 product.getName(),
                 MediaUtils.toPublicUrl(product.getImageUrl()),
                 minorPrice,
-                promotionalPrice
+                promotionalPrice,
+                discountValue
         );
     }
 

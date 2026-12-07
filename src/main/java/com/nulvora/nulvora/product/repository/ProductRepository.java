@@ -30,6 +30,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
         p.name,
         p.imageUrl,
         MIN(v.price),
+        null,
         null
     )
     FROM Product p

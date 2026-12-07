@@ -1,7 +1,9 @@
 package com.nulvora.nulvora.productVariant.controller;
 
+import com.nulvora.nulvora.productImg.dto.request.ProductImgRequest;
 import com.nulvora.nulvora.productImg.dto.request.ProductImgUpdateRequest;
 import com.nulvora.nulvora.productImg.dto.response.ProductImgResponse;
+import com.nulvora.nulvora.productImg.service.ProductImgService;
 import com.nulvora.nulvora.productVariant.dto.request.ProductVariantRequest;
 import com.nulvora.nulvora.productVariant.dto.request.ProductVariantUpdateRequest;
 import com.nulvora.nulvora.productVariant.dto.response.ProductVariantResponse;
@@ -14,12 +16,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/product-variant")
 public class ProductVariantController {
 
     private final ProductVariantService productVariantService;
+    private final ProductImgService productImgService;
 
     @PostMapping("/{productId}/variants")
     public ResponseEntity<ProductVariantResponse> createVariant(
@@ -46,6 +51,15 @@ public class ProductVariantController {
     ) {
         return ResponseEntity.ok(productVariantService.updateVariantImg(variantId, request));
 
+    }
+
+    @PostMapping("/{variantId}/img")
+    public ResponseEntity<List<ProductImgResponse>> addVariantImgs(
+            @PathVariable Long variantId,
+            @RequestBody @Valid List<@Valid ProductImgRequest> images
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(productImgService.addVariantImgs(variantId, images));
     }
 
     @GetMapping("/variants/{productId}")
