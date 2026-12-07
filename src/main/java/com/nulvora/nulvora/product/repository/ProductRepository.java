@@ -29,7 +29,8 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
         p.id,
         p.name,
         p.imageUrl,
-        MIN(v.price)
+        MIN(v.price),
+        null
     )
     FROM Product p
     LEFT JOIN p.productVariants v ON v.active = true
@@ -45,7 +46,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
     FROM Product p
     LEFT JOIN p.productVariants v ON v.active = true
     WHERE p.id IN :productIds
-    GROUP BY p.id
+    GROUP BY p.id   
 """)
     List<Object[]> findMinPricesByProductIds(
             @Param("productIds") List<Long> productIds

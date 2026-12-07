@@ -6,6 +6,7 @@ public record ProductSumaryResponse(
         Long id,
         String name,
         String imageUrl,
-        BigDecimal minorPrice
+        BigDecimal minorPrice,
+        BigDecimal promotionalPrice
 ) {
 }

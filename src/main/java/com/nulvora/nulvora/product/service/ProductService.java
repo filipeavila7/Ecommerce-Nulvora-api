@@ -19,20 +19,24 @@ import com.nulvora.nulvora.productAttributeOption.entity.ProductAttributeOption;
 import com.nulvora.nulvora.productAttributeOption.service.ProductAttributeOptionService;
 import com.nulvora.nulvora.productKeywords.service.ProductKeywordService;
 import com.nulvora.nulvora.productVariant.service.ProductVariantService;
+import com.nulvora.nulvora.promotionProduct.entity.PromotionProduct;
+import com.nulvora.nulvora.promotionProduct.repository.PromotionProductRepository;
+import com.nulvora.nulvora.promotions.service.PromotionService;
+import com.nulvora.nulvora.upload.utils.MediaUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +49,8 @@ public class ProductService {
     private final ProductVariantService productVariantService;
     private final ProductKeywordService productKeywordService;
     private final GlobalHelperService globalHelperService;
+    private final PromotionService promotionService;
+    private final PromotionProductRepository promotionProductRepository;
 
 
 
@@ -116,7 +122,6 @@ public class ProductService {
     }
 
 
-
     // ========== ROLE USER ==========
 
     // get de todos os produtos ativos juntamente com o menor preço dentre as suas variantes
@@ -161,17 +166,59 @@ public class ProductService {
                         (BigDecimal) row[1]
                 ));
 
-        return products.map(product -> new ProductSumaryResponse(
-                product.getId(),
-                product.getName(),
-                product.getImageUrl(),
-                minPrices.get(product.getId())
+        return mapProductsWithPromotions(products, minPrices);
+    }
+
+    public Page<ProductSumaryResponse> mapProductsWithPromotions(
+            Page<Product> products,
+            Map<Long, BigDecimal> minPrices
+    ) {
+        if (products.isEmpty()) {
+            return Page.empty(products.getPageable());
+        }
+
+        List<Long> productIds = products.getContent().stream()
+                .map(Product::getId)
+                .toList();
+
+        Map<Long, BigDecimal> discounts = new HashMap<>();
+
+        promotionProductRepository.findActiveDiscountsByProductIds(
+                productIds,
+                LocalDateTime.now()
+        ).forEach(row -> discounts.put(
+                (Long) row[0],
+                (BigDecimal) row[1]
         ));
+
+        return products.map(product -> {
+            BigDecimal minorPrice = minPrices.get(product.getId());
+            BigDecimal discount = discounts.get(product.getId());
+
+            BigDecimal promotionalPrice = discount == null
+                    ? null
+                    : minorPrice.subtract(
+                    promotionService.calculatePromotionDiscount(minorPrice, discount)
+            );
+
+            return toSummary(product, minorPrice, promotionalPrice);
+        });
     }
 
 
-    //
-
+    private ProductSumaryResponse toSummary(
+            Product product,
+            BigDecimal minorPrice,
+            BigDecimal promotionalPrice
+    ) {
+        return new ProductSumaryResponse(
+                product.getId(),
+                product.getName(),
+                MediaUtils.toPublicUrl(product.getImageUrl()),
+                minorPrice,
+                promotionalPrice
+        );
+    }
 
 
 

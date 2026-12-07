@@ -30,7 +30,7 @@ public class PromotionProduct {
     @JoinColumn(name = "promotion_id")
     private Promotion promotion;
 
-    @ManyToOne
+    @OneToOne
     @JoinColumn(name = "product_id")
     private Product product;
 }

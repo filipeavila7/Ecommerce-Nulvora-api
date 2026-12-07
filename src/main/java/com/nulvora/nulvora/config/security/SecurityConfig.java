@@ -1,7 +1,6 @@
 
 package com.nulvora.nulvora.config.security;
 
-
 import com.nulvora.nulvora.config.exceptions.GlobalExceptionHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,8 +12,13 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration
@@ -29,7 +33,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtAuthenticationConverter jwtAuthenticationConverter,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            BearerTokenResolver bearerTokenResolver
     ) throws Exception {
 
         AuthenticationEntryPoint authenticationEntryPoint =
@@ -73,9 +78,8 @@ public class SecurityConfig {
                 )
                 .oauth2ResourceServer(oauth2 ->
                         oauth2
-                                .authenticationEntryPoint(
-                                        authenticationEntryPoint
-                                )
+                                .bearerTokenResolver(bearerTokenResolver)
+                                .authenticationEntryPoint(authenticationEntryPoint)
                                 .jwt(jwt ->
                                         jwt.jwtAuthenticationConverter(
                                                 jwtAuthenticationConverter
@@ -84,5 +88,31 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    @Bean
+    public BearerTokenResolver bearerTokenResolver() {
+        DefaultBearerTokenResolver resolver = new DefaultBearerTokenResolver();
+
+        PathPatternRequestMatcher.Builder matcher =
+                PathPatternRequestMatcher.withDefaults();
+
+        RequestMatcher publicRoutes = new OrRequestMatcher(
+                matcher.matcher("/api/auth/**"),
+                matcher.matcher("/api/category/**"),
+                matcher.matcher("/api/webhooks/stripe"),
+                matcher.matcher("/swagger-ui/**"),
+                matcher.matcher("/swagger-ui.html"),
+                matcher.matcher("/v3/api-docs/**"),
+                matcher.matcher("/uploads/**")
+        );
+
+        return request -> {
+            if (publicRoutes.matches(request)) {
+                return null;
+            }
+
+            return resolver.resolve(request);
+        };
     }
 }

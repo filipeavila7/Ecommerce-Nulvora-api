@@ -17,6 +17,7 @@ import com.nulvora.nulvora.productVariant.entity.ProductVariant;
 import com.nulvora.nulvora.productVariant.repository.ProductVariantRepository;
 import com.nulvora.nulvora.user.entity.User;
 import com.nulvora.nulvora.user.repository.UserRepository;
+import io.github.cdimascio.dotenv.Dotenv;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -38,6 +41,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Import(TestEnvironment.class)
 @Transactional
 class OrderStockReservationIntegrationTest {
+
+    private static final Dotenv dotenv = Dotenv.configure()
+            .ignoreIfMissing()
+            .load();
+
+    @DynamicPropertySource
+    static void registerProperties(DynamicPropertyRegistry registry) {
+        registry.add("DB_URL", () -> dotenv.get("DB_URL"));
+        registry.add("DB_USER", () -> dotenv.get("DB_USER"));
+        registry.add("DB_PASSWORD", () -> dotenv.get("DB_PASSWORD"));
+        registry.add("JWT_SECRET", () -> dotenv.get("JWT_SECRET"));
+        registry.add("STRIPE_SECRET_KEY", () -> dotenv.get("STRIPE_SECRET_KEY"));
+        registry.add("STRIPE_WEBHOOK_SECRET", () -> dotenv.get("STRIPE_WEBHOOK_SECRET"));
+    }
 
     @Autowired private OrderCreationService orderCreationService;
     @Autowired private OrderFailureService orderFailureService;
@@ -147,4 +164,73 @@ class OrderStockReservationIntegrationTest {
         variant.setProduct(product);
         return productVariantRepository.save(variant);
     }
+
+
+
+
+    @Test
+    void shouldNotRestoreStockTwiceWhenOrderIsExpiredMoreThanOnce() {
+        int initialStock = 8;
+        int requestedQuantity = 3;
+
+        ProductVariant variant = createVariantWithStock(initialStock);
+
+        OrderRequest request = new OrderRequest(
+                List.of(new OrderItemRequest(variant.getId(), requestedQuantity)),
+                null
+        );
+
+        Payment createdPayment = orderCreationService.createOrder(request);
+        Long orderId = createdPayment.getOrder().getId();
+
+        // Confirma que o estoque foi reservado.
+        entityManager.flush();
+        entityManager.clear();
+
+        int stockAfterReservation = productVariantRepository
+                .findById(variant.getId())
+                .orElseThrow()
+                .getStockQuantity();
+
+        assertEquals(initialStock - requestedQuantity, stockAfterReservation);
+
+        // Simula a expiração do pedido.
+        Order order = orderRepository.findById(orderId).orElseThrow();
+        order.setStockReservationExpiresAt(LocalDateTime.now().minusMinutes(1));
+
+        entityManager.flush();
+        entityManager.clear();
+
+        // Primeira expiração: deve restaurar o estoque.
+        orderFailureService.expireOrder(orderId);
+
+        entityManager.flush();
+        entityManager.clear();
+
+        int stockAfterFirstExpiration = productVariantRepository
+                .findById(variant.getId())
+                .orElseThrow()
+                .getStockQuantity();
+
+        assertEquals(initialStock, stockAfterFirstExpiration);
+
+        // Segunda expiração: não deve restaurar novamente.
+        orderFailureService.expireOrder(orderId);
+
+        entityManager.flush();
+        entityManager.clear();
+
+        int stockAfterSecondExpiration = productVariantRepository
+                .findById(variant.getId())
+                .orElseThrow()
+                .getStockQuantity();
+
+        Order expiredOrder = orderRepository.findById(orderId).orElseThrow();
+        Payment canceledPayment = paymentRepository.findByOrderId(orderId).orElseThrow();
+
+        assertEquals(OrderStatus.EXPIRED, expiredOrder.getStatus());
+        assertEquals(PaymentStatus.CANCELED, canceledPayment.getStatus());
+        assertEquals(initialStock, stockAfterSecondExpiration);
+    }
+
 }

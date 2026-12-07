@@ -30,20 +30,34 @@ public interface PromotionProductRepository extends JpaRepository<PromotionProdu
 
     boolean existsByProductId(Long productId);
 
-    // pegar produtos com promoções ativas ordenadas pela criação da associação entre produto e promoção
+    // Pegar produtos com promoções ativas, ordenados pela criação da promoção
     @Query("""
-        SELECT pp.product
-        FROM PromotionProduct pp
-        JOIN pp.promotion p
-        JOIN pp.product product
-        WHERE p.active = true
-        AND p.startAt <= :now
-        AND p.expireAt >= :now
-        AND product.active = true
-        ORDER BY p.createdAt DESC
-    """)
-    List<Product> findPromotionalProducts(
+    SELECT pp.product
+    FROM PromotionProduct pp
+    JOIN pp.promotion p
+    WHERE p.active = true
+      AND p.startAt <= :now
+      AND p.expireAt >= :now
+      AND pp.product.active = true
+    ORDER BY p.createdAt DESC
+""")
+    Page<Product> findPromotionalProducts(
             @Param("now") LocalDateTime now,
             Pageable pageable
+    );
+
+
+    @Query("""
+    SELECT pp.product.id, p.discountValue
+    FROM PromotionProduct pp
+    JOIN pp.promotion p
+    WHERE pp.product.id IN :productIds
+      AND p.active = true
+      AND p.startAt <= :now
+      AND p.expireAt >= :now
+""")
+    List<Object[]> findActiveDiscountsByProductIds(
+            @Param("productIds") List<Long> productIds,
+            @Param("now") LocalDateTime now
     );
 }

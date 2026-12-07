@@ -1,6 +1,7 @@
 package com.nulvora.nulvora.promotionProduct.controller;
 
 
+import com.nulvora.nulvora.product.dto.response.ProductSumaryResponse;
 import com.nulvora.nulvora.promotionProduct.dto.response.PromotionProductDetailsResponse;
 import com.nulvora.nulvora.promotionProduct.dto.response.PromotionProductResponse;
 import com.nulvora.nulvora.promotionProduct.service.PromotionProductService;
@@ -70,7 +71,7 @@ public class PromotionProductController {
         return ResponseEntity.noContent().build();
     }
 
-    // DELETE para remover uma promoção específica dos produtos de uma categoria
+    // remover uma promoção específica dos produtos de uma categoria
     @DeleteMapping("/categories/{categoryId}/promotions/{promotionId}")
     public ResponseEntity<Void> removePromotionFromCategory(
             @PathVariable Long categoryId,
@@ -78,6 +79,16 @@ public class PromotionProductController {
     ) {
         promotionProductService.removePromotionFromCategory(categoryId, promotionId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/promotions")
+    public ResponseEntity<Page<ProductSumaryResponse>> findPromotionalProducts(
+            @PageableDefault(size = 12)
+            Pageable pageable
+    ) {
+        return ResponseEntity.ok(
+                promotionProductService.findPromotionalProducts(pageable)
+        );
     }
 
 

@@ -3,9 +3,11 @@ package com.nulvora.nulvora.promotionProduct.service;
 import com.nulvora.nulvora.category.repository.CategoryRepository;
 import com.nulvora.nulvora.helper.GlobalHelperService;
 import com.nulvora.nulvora.product.dto.response.ProductResponse;
+import com.nulvora.nulvora.product.dto.response.ProductSumaryResponse;
 import com.nulvora.nulvora.product.entity.Product;
 import com.nulvora.nulvora.product.mapper.ProductMapper;
 import com.nulvora.nulvora.product.repository.ProductRepository;
+import com.nulvora.nulvora.product.service.ProductService;
 import com.nulvora.nulvora.promotionProduct.dto.response.PromotionProductDetailsResponse;
 import com.nulvora.nulvora.promotionProduct.dto.response.PromotionProductResponse;
 import com.nulvora.nulvora.promotionProduct.entity.PromotionProduct;
@@ -22,8 +24,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -36,7 +41,7 @@ public class PromotionProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final PromotionRepository promotionRepository;
-    private final ProductMapper productMapper;
+    private final  ProductService productService;
 
 
     // retorna todos os produtos relacionado à uma promoção
@@ -58,17 +63,33 @@ public class PromotionProductService {
     }
 
 
-    public List<ProductResponse> getPromotionalProducts(Pageable pageable) {
-        LocalDateTime now = LocalDateTime.now();
+    // Buscar produtos com promoções ativas
+    public Page<ProductSumaryResponse> findPromotionalProducts(Pageable pageable) {
 
-        List<Product> products = promotionProductRepository.findPromotionalProducts(
-                now,
+        Page<Product> products = promotionProductRepository.findPromotionalProducts(
+                LocalDateTime.now(),
                 pageable
         );
 
-        return products.stream()
-                .map(productMapper::toProductResponse)
+        if (products.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        List<Long> productIds = products.getContent()
+                .stream()
+                .map(Product::getId)
                 .toList();
+
+        Map<Long, BigDecimal> minPrices = new HashMap<>();
+
+        productRepository.findMinPricesByProductIds(productIds)
+                .forEach(row -> minPrices.put(
+                        (Long) row[0],
+                        (BigDecimal) row[1]
+                ));
+
+
+        return productService.mapProductsWithPromotions(products, minPrices);
     }
 
     // adicionar uma promoção a um produto ou substituir promoção ja existente
@@ -203,4 +224,7 @@ public class PromotionProductService {
             );
         }
     }
+
+
+
 }
