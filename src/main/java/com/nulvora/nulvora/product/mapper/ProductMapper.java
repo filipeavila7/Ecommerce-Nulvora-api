@@ -7,9 +7,13 @@ import com.nulvora.nulvora.product.entity.Product;
 import com.nulvora.nulvora.productAttribute.entity.ProductAttribute;
 import com.nulvora.nulvora.productAttributeOption.entity.ProductAttributeOption;
 import com.nulvora.nulvora.productKeywords.entity.ProductKeyword;
+import com.nulvora.nulvora.productVariant.dto.response.ProductVariantDetailsResponse;
+import com.nulvora.nulvora.productVariant.entity.ProductVariant;
 import com.nulvora.nulvora.productVariant.mapper.ProductVariantMapper;
 import org.mapstruct.*;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
+
+import java.util.List;
 
 @Mapper(componentModel = "spring",  uses = {ProductVariantMapper.class},  imports = MediaUtils.class)
 public interface ProductMapper {
@@ -47,9 +51,13 @@ public interface ProductMapper {
     // transformar Product em ProductDetailsResponse
     @Mapping(
             target = "productVariants",
-            source = "productVariants",
-            qualifiedByName = "activeVariants"
+            source = "variants"
     )
-    @Mapping(target = "categoryName", source = "category.name")
-    ProductDetailsResponse toDetailsResponse(Product product);
+    @Mapping(target = "categoryName", source = "product.category.name")
+    ProductDetailsResponse toDetailsResponse(
+            Product product,
+            List<ProductVariantDetailsResponse> variants
+    );
+
+
 }

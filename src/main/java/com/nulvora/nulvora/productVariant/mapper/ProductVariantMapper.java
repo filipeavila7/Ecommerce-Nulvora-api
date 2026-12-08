@@ -1,5 +1,6 @@
 package com.nulvora.nulvora.productVariant.mapper;
 
+import com.nulvora.nulvora.product.dto.response.VariantPricing;
 import com.nulvora.nulvora.product.entity.Product;
 import com.nulvora.nulvora.productImg.dto.response.ProductImgResponse;
 import com.nulvora.nulvora.productImg.entity.ProductImg;
@@ -7,6 +8,7 @@ import com.nulvora.nulvora.productVariant.dto.request.ProductVariantRequest;
 import com.nulvora.nulvora.productVariant.dto.request.ProductVariantUpdateRequest;
 import com.nulvora.nulvora.productVariant.dto.response.ProductVariantAttributesResponse;
 import com.nulvora.nulvora.productVariant.dto.response.ProductVariantCartResponse;
+import com.nulvora.nulvora.productVariant.dto.response.ProductVariantDetailsResponse;
 import com.nulvora.nulvora.productVariant.dto.response.ProductVariantResponse;
 import com.nulvora.nulvora.productVariant.entity.ProductVariant;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
@@ -101,5 +103,16 @@ public interface ProductVariantMapper {
             expression = "java(MediaUtils.toPublicUrl(productImg.getImageUrl()))"
     )
     ProductImgResponse toImgResponse(ProductImg productImg);
+
+
+    @Mapping(target = "originalPrice", source = "variant.price")
+    @Mapping(target = "finalPrice", source = "pricing.finalPrice")
+    @Mapping(target = "discountPercentage", source = "pricing.discountPercentage")
+    @Mapping(target = "attributes", source = "variant.variantAttributes")
+    @Mapping(target = "isDefault", source = "variant.defaultVariant")
+    ProductVariantDetailsResponse toDetailsResponse(
+            ProductVariant variant,
+            VariantPricing pricing
+    );
 
 }

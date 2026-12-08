@@ -9,6 +9,7 @@ import com.nulvora.nulvora.product.dto.request.ProductUpdateRequest;
 import com.nulvora.nulvora.product.dto.response.ProductDetailsResponse;
 import com.nulvora.nulvora.product.dto.response.ProductResponse;
 import com.nulvora.nulvora.product.dto.response.ProductSumaryResponse;
+import com.nulvora.nulvora.product.dto.response.VariantPricing;
 import com.nulvora.nulvora.product.entity.Product;
 import com.nulvora.nulvora.product.mapper.ProductMapper;
 import com.nulvora.nulvora.product.repository.ProductRepository;
@@ -18,9 +19,13 @@ import com.nulvora.nulvora.productAttribute.service.ProductAttributeService;
 import com.nulvora.nulvora.productAttributeOption.entity.ProductAttributeOption;
 import com.nulvora.nulvora.productAttributeOption.service.ProductAttributeOptionService;
 import com.nulvora.nulvora.productKeywords.service.ProductKeywordService;
+import com.nulvora.nulvora.productVariant.dto.response.ProductVariantDetailsResponse;
+import com.nulvora.nulvora.productVariant.entity.ProductVariant;
+import com.nulvora.nulvora.productVariant.mapper.ProductVariantMapper;
 import com.nulvora.nulvora.productVariant.service.ProductVariantService;
 import com.nulvora.nulvora.promotionProduct.entity.PromotionProduct;
 import com.nulvora.nulvora.promotionProduct.repository.PromotionProductRepository;
+import com.nulvora.nulvora.promotions.entity.Promotion;
 import com.nulvora.nulvora.promotions.service.PromotionService;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
 import lombok.RequiredArgsConstructor;
@@ -51,6 +56,8 @@ public class ProductService {
     private final GlobalHelperService globalHelperService;
     private final PromotionService promotionService;
     private final PromotionProductRepository promotionProductRepository;
+    private final ProductVariantMapper productVariantMapper;
+    private final ProductPricingService productPricingService;
 
 
 
@@ -130,9 +137,34 @@ public class ProductService {
     }
 
     // get de detalhes do produto
-    public ProductDetailsResponse getProductDetails(Long productId){
+    public ProductDetailsResponse getProductDetails(Long productId) {
+
         Product product = globalHelperService.getActiveProductOrThrow(productId);
-        return productMapper.toDetailsResponse(product);
+
+        PromotionProduct promotionProduct = promotionProductRepository
+                .findByProduct(product)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Promoção do produto não encontrada."
+                ));
+
+        List<ProductVariantDetailsResponse> variants =
+                product.getProductVariants().stream()
+                        .filter(ProductVariant::isActive)
+                        .map(variant -> {
+
+                            VariantPricing pricing = productPricingService.calculate(
+                                    variant.getPrice(),
+                                    promotionProduct.getPromotion()
+                            );
+
+                            return productVariantMapper.toDetailsResponse(
+                                    variant,
+                                    pricing
+                            );
+                        })
+                        .toList();
+
+        return productMapper.toDetailsResponse(product, variants);
     }
 
 

@@ -88,6 +88,7 @@ public class AuthService {
                                 "Email ou senha inválidos"
                         )
                 );
+        System.out.println(user.getLoginType());
 
         // verifica o tipo de login do usuario
         boolean allowed = switch (request.loginType()) {
