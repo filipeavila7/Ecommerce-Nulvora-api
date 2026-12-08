@@ -47,6 +47,19 @@ public class ProductController {
         );
     }
 
+    @GetMapping("/recent")
+    public ResponseEntity<Page<ProductSumaryResponse>> getRecentProducts(
+            @PageableDefault(
+                    size = 12,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable
+    ) {
+        return ResponseEntity.ok(
+                productService.getRecentProducts(pageable)
+        );
+    }
+
     @PatchMapping("/{productId}")
     public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long productId,

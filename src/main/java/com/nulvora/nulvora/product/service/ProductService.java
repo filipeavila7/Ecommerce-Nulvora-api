@@ -201,6 +201,38 @@ public class ProductService {
         return mapProductsWithPromotions(products, minPrices);
     }
 
+    // pegar produtos recentes de até 30 dias atrás
+    public Page<ProductSumaryResponse> getRecentProducts(Pageable pageable) {
+        LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
+
+        Page<Product> products = productRepository.findByActiveTrueAndCreatedAtAfter(
+                thirtyDaysAgo,
+                pageable
+        );
+
+        if (products.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        List<Long> productIds = products.getContent()
+                .stream()
+                .map(Product::getId)
+                .toList();
+
+        Map<Long, BigDecimal> minPrices = new HashMap<>();
+
+        // pega o preço mínimo
+        productRepository.findMinPricesByProductIds(productIds)
+                .forEach(row -> minPrices.put(
+                        (Long) row[0],
+                        (BigDecimal) row[1]
+                ));
+
+
+        return mapProductsWithPromotions(products, minPrices);
+    }
+
+    // mapear para productSumaryResponse passando o menor preço dentre as variantes do produto
     public Page<ProductSumaryResponse> mapProductsWithPromotions(
             Page<Product> products,
             Map<Long, BigDecimal> minPrices
