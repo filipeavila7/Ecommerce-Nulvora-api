@@ -11,11 +11,13 @@ import com.nulvora.nulvora.refreshToken.dto.response.RotatedRefreshToken;
 import com.nulvora.nulvora.refreshToken.service.RefreshTokenService;
 import com.nulvora.nulvora.user.dto.request.UserRequest;
 import com.nulvora.nulvora.user.entity.User;
+import com.nulvora.nulvora.user.entity.UserRole;
 import com.nulvora.nulvora.user.mapper.UserMapper;
 import com.nulvora.nulvora.user.repository.UserRepository;
 import com.nulvora.nulvora.wishList.service.WishListService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -86,6 +88,20 @@ public class AuthService {
                                 "Email ou senha inválidos"
                         )
                 );
+
+        // verifica o tipo de login do usuario
+        boolean allowed = switch (request.getLoginType()) {
+            case CLIENT_TYPE -> true; // admin e super podem logar tambem com login de cliente
+            case ADMIN_TYPE -> user.getRole() == UserRole.ADMIN;
+            case SUPER_ADMIN_TYPE -> user.getRole() == UserRole.SUPER_ADMIN;
+        };
+
+        if (!allowed) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "credenciais inválidas"
+            );
+        }
 
         if (!passwordEncoder.matches(
                 request.password(),
