@@ -90,7 +90,7 @@ public class AuthService {
                 );
 
         // verifica o tipo de login do usuario
-        boolean allowed = switch (request.getLoginType()) {
+        boolean allowed = switch (request.loginType()) {
             case CLIENT_TYPE -> true; // admin e super podem logar tambem com login de cliente
             case ADMIN_TYPE -> user.getRole() == UserRole.ADMIN;
             case SUPER_ADMIN_TYPE -> user.getRole() == UserRole.SUPER_ADMIN;
