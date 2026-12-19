@@ -149,7 +149,7 @@ public class CheckoutService {
                 BigDecimal.valueOf(request.quantity())
         );
 
-        // calcula o subotal original
+        // calcula o subotal final
         BigDecimal subtotal = finalPrice.multiply(
                 BigDecimal.valueOf(request.quantity())
         );

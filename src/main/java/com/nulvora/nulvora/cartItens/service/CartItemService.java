@@ -11,10 +11,19 @@ import com.nulvora.nulvora.cartItens.dto.response.CartItemUnavailableReason;
 import com.nulvora.nulvora.cartItens.entity.CartItem;
 import com.nulvora.nulvora.cartItens.mapper.CartItemMapper;
 import com.nulvora.nulvora.cartItens.repository.CartItemRepository;
+import com.nulvora.nulvora.checkout.dto.response.CheckoutItemResponse;
 import com.nulvora.nulvora.helper.GlobalHelperService;
+import com.nulvora.nulvora.productImg.entity.ProductImg;
+import com.nulvora.nulvora.productVariant.dto.response.ProductVariantCartResponse;
 import com.nulvora.nulvora.productVariant.entity.ProductVariant;
 import com.nulvora.nulvora.productVariant.mapper.ProductVariantMapper;
 import com.nulvora.nulvora.productVariant.repository.ProductVariantRepository;
+import com.nulvora.nulvora.promotionProduct.entity.PromotionProduct;
+import com.nulvora.nulvora.promotionProduct.repository.PromotionProductRepository;
+import com.nulvora.nulvora.promotionProduct.service.PromotionProductService;
+import com.nulvora.nulvora.promotions.entity.Promotion;
+import com.nulvora.nulvora.promotions.service.PromotionService;
+import com.nulvora.nulvora.upload.utils.MediaUtils;
 import com.nulvora.nulvora.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 
 @Service
@@ -36,6 +46,10 @@ public class CartItemService {
     private final GlobalHelperService globalHelperService;
     private final CartItemMapper cartItemMapper;
     private final ProductVariantMapper productVariantMapper;
+    private final PromotionProductService promotionProductService;
+    private final PromotionProductRepository promotionProductRepository;
+    private final PromotionService promotionService;
+
 
     // adcioanar itens no carrinho
     @Transactional
@@ -85,6 +99,7 @@ public class CartItemService {
         return cartItemMapper.toResponse(cartItemRepository.save(cartItem), subTotal);
     }
 
+    // FIXME - calcular promoção e colocar preço promocional e preço original na resposta
     // get de todos os itens do carrinho
     public Page<CartItemResponse> getMyCartItems(Pageable pageable){
         User loggedUser = globalHelperService.getLoggedUser();
@@ -99,30 +114,127 @@ public class CartItemService {
 
         // percorre eles
         return cartItens.map(item -> {
-                    // pega a variante
-                    ProductVariant variant = item.getProductVariant();
+            // pega a variante
+            ProductVariant variant = item.getProductVariant();
 
-                    // calcula subtotal
-                    BigDecimal subTotal = variant.getPrice()
-                            .multiply(BigDecimal.valueOf(item.getQuantity()));
+            CheckoutItemResponse calculated = calculateCartItem(item);
 
 
-                    // caso a variante esteja inativa mas ainda dentro do carrinho ou não tenha estoque o suficiente
-                    CartItemUnavailableReason reason = checkAvailability(item);
+            // caso a variante esteja inativa mas ainda dentro do carrinho ou não tenha estoque o suficiente
+            CartItemUnavailableReason reason = checkAvailability(item);
 
-                    boolean available = reason == null;
+            boolean available = reason == null;
 
-                     // monsta o dto
-                    return new CartItemResponse(
-                            item.getId(),
-                            productVariantMapper.toProductVariantCartResponse(variant),
-                            item.getQuantity(),
-                            subTotal,
-                            available,
-                            reason
-                    );
+            ProductVariantCartResponse productVariantCartResponse = new ProductVariantCartResponse(
+                    variant.getId(),
+                    variant.getProduct().getName(),
+                    variant.getName(),
+                    calculated.originalPrice(),
+                    calculated.finalPrice(),
+                    getPrimaryImage(variant.getProductImgs())
 
-                });
+            );
+
+            // monta o dto
+            return new CartItemResponse(
+                    item.getId(),
+                    productVariantCartResponse,
+                    item.getQuantity(),
+                    calculated.originalSubtotal(),
+                    calculated.subtotal(),
+                    available,
+                    reason
+            );
+
+        });
+    }
+
+
+
+    private CheckoutItemResponse calculateCartItem(CartItem cartItem) {
+
+        // procura a variante
+        ProductVariant productVariant = productVariantRepository
+                .findByIdAndActiveTrue(cartItem.getProductVariant().getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Variante não encontrada ou inativa."
+                ));
+
+        BigDecimal originalPrice = productVariant.getPrice(); // preço original da variante
+
+        // valores iniciais
+        BigDecimal finalPrice = originalPrice;
+
+        BigDecimal totalDiscount = BigDecimal.ZERO;
+
+        // caso tenha promoção
+        if (promotionProductService.hasPromotion(productVariant.getProduct())) {
+
+            PromotionProduct promotionProduct = promotionProductRepository
+                    .findByProduct(productVariant.getProduct())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Promoção do produto não encontrada."
+                    ));
+
+            // pega a promoçao
+            Promotion promotion = promotionProduct.getPromotion();
+
+            // caso seja válida
+            if (promotionService.isValidPromotion(promotion.getId())) {
+
+                // calcula o desconto
+                BigDecimal discount = promotionService.calculatePromotionDiscount(
+                        originalPrice,
+                        promotion.getDiscountValue()
+                );
+
+                // define o preço final
+                finalPrice = originalPrice.subtract(discount);
+
+                // pega o valor total do desconto
+                totalDiscount = discount.multiply(
+                        BigDecimal.valueOf(cartItem.getQuantity())
+                );
+            }
+        }
+
+        // calcula o subotal original
+        BigDecimal originalSubtotal = originalPrice.multiply(
+                BigDecimal.valueOf(cartItem.getQuantity())
+        );
+
+        // calcula o subotal original
+        BigDecimal subtotal = finalPrice.multiply(
+                BigDecimal.valueOf(cartItem.getQuantity())
+        );
+
+        // retorna o dto de item
+        return new CheckoutItemResponse(
+                productVariant.getId(),
+                cartItem.getQuantity(),
+                originalPrice,
+                finalPrice,
+                originalSubtotal,
+                subtotal,
+                totalDiscount
+        );
+    }
+
+    // remover um item do carrinho
+    public void deleteItemInCart(Long cartItemId){
+        User loggedUser = globalHelperService.getLoggedUser();
+
+        // pega o carrinho do usuario
+        Cart cart = cartRepository.findByUserId(loggedUser.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Carrinho não encontrado"));
+
+        // acha a relação
+        CartItem cartItem = cartItemRepository.findByIdAndCartId(cartItemId, cart.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Item não encontrado"));
+
+        cartItemRepository.delete(cartItem);
     }
 
 
@@ -192,6 +304,17 @@ public class CartItemService {
         }
 
         return null;
+    }
+
+
+    // pegar so a foto primary das listas de imagens do produto
+    private String getPrimaryImage(List<ProductImg> productImgs) {
+        return productImgs.stream()
+                .filter(ProductImg::isPrimary)
+                .map(ProductImg::getImageUrl)
+                .findFirst()
+                .map(MediaUtils::toPublicUrl)
+                .orElse(null);
     }
 
 }

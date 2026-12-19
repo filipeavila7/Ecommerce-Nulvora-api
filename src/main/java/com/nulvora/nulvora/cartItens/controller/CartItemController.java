@@ -37,6 +37,12 @@ public class CartItemController {
                 .body(cartItemService.addItensInCart(request));
     }
 
+    @DeleteMapping("/items/{cartItemId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteItemInCart(@PathVariable Long cartItemId) {
+        cartItemService.deleteItemInCart(cartItemId);
+    }
+
     @GetMapping("/items/quantity")
     public ResponseEntity<Integer> countCartItemsQuantity() {
         return ResponseEntity.ok(cartItemService.countCartItensQuantity());

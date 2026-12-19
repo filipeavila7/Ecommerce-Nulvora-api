@@ -39,6 +39,7 @@ public interface ProductVariantMapper {
 
     @Mapping(source = "product.name", target = "productName")
     @Mapping(source = "name", target = "variantName")
+    @Mapping(source = "price", target = "originalPrice")
     @Mapping(source = "price", target = "price")
     @Mapping(source = "productImgs", target = "variantImgPrimary")
     ProductVariantCartResponse toProductVariantCartResponse(ProductVariant productVariant);

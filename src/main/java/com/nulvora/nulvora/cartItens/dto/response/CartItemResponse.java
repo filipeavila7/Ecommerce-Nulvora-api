@@ -10,6 +10,7 @@ public record CartItemResponse(
         Long id,
         ProductVariantCartResponse productVariant,
         Integer quantity,
+        BigDecimal originalSubtotal,
         BigDecimal subtotal,
         boolean available,
         CartItemUnavailableReason unavailableReason
