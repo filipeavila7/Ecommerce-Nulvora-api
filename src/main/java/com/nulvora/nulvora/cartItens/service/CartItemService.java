@@ -37,10 +37,6 @@ public class CartItemService {
     private final CartItemMapper cartItemMapper;
     private final ProductVariantMapper productVariantMapper;
 
-
-
-    // TODO - verificar tb antes de finalizar a compra e tb se atentar a compras simultâneas
-
     // adcioanar itens no carrinho
     @Transactional
     public CartItemPostResponse addItensInCart(CartItemRequest request){
@@ -165,6 +161,18 @@ public class CartItemService {
 
         return cartItemMapper.toResponse(cartItem, subtotal);
 
+    }
+
+    // contar quantidade de itens dentro do carrinho
+    public Integer countCartItensQuantity(){
+        User loggedUser = globalHelperService.getLoggedUser();
+
+        // pega o carrinho do usuario
+        Cart cart = cartRepository.findByUserId(loggedUser.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Carrinho não encontrado"));
+
+        return cartItemRepository.countTotalItemsByCartId(cart.getId());
     }
 
 

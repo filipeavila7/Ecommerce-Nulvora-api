@@ -15,7 +15,8 @@ public record ProductDetailsResponse(
         @JsonFormat(pattern = "dd/MM/yyyy HH:mm:ss")
         LocalDateTime createdAt,
         List<ProductAttributeResponse> productAttributes,
-        List<ProductVariantDetailsResponse> productVariants
+        List<ProductVariantDetailsResponse> productVariants,
+        boolean isInWishlist
 
 
 ) {

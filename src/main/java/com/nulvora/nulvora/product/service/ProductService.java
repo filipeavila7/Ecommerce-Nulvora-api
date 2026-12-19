@@ -28,6 +28,7 @@ import com.nulvora.nulvora.promotionProduct.repository.PromotionProductRepositor
 import com.nulvora.nulvora.promotions.entity.Promotion;
 import com.nulvora.nulvora.promotions.service.PromotionService;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
+import com.nulvora.nulvora.wishListItem.service.WishListItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -58,6 +59,7 @@ public class ProductService {
     private final PromotionProductRepository promotionProductRepository;
     private final ProductVariantMapper productVariantMapper;
     private final ProductPricingService productPricingService;
+    private final WishListItemService wishListItemService;
 
 
 
@@ -164,7 +166,7 @@ public class ProductService {
                         })
                         .toList();
 
-        return productMapper.toDetailsResponse(product, variants);
+        return productMapper.toDetailsResponse(product, variants, wishListItemService.isInWishList(productId));
     }
 
 

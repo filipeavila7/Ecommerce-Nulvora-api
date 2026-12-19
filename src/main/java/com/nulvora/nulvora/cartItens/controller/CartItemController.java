@@ -37,6 +37,11 @@ public class CartItemController {
                 .body(cartItemService.addItensInCart(request));
     }
 
+    @GetMapping("/items/quantity")
+    public ResponseEntity<Integer> countCartItemsQuantity() {
+        return ResponseEntity.ok(cartItemService.countCartItensQuantity());
+    }
+
     // atualizar quantidade de itens no carrinho
     @PatchMapping("/{cartItemId}")
     public ResponseEntity<CartItemPostResponse> updateCartItemQuantity(

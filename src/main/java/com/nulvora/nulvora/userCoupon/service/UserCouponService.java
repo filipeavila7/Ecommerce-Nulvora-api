@@ -10,12 +10,15 @@ import com.nulvora.nulvora.userCoupon.entity.UserCoupon;
 import com.nulvora.nulvora.userCoupon.mapper.UserCouponMapper;
 import com.nulvora.nulvora.userCoupon.repository.UserCouponRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +48,13 @@ public class UserCouponService {
         return userCouponMapper.toResponse(userCouponRepository.save(userCoupon));
     }
 
+    // get de cupons disponíveis do usuário
+    public Page<UserCouponResponse> getMyCoupons(Pageable pageable){
+        Long userId = globalHelperService.getLoggedUser().getId();
+
+        return userCouponRepository.findByUserId(userId, pageable)
+                .map(userCouponMapper::toResponse);
+    }
 
     // validação de cupom
     public UserCoupon validateUseCoupon(Long couponId){

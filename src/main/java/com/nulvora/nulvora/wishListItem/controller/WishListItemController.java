@@ -55,4 +55,6 @@ public class WishListItemController {
 
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+
+
 }

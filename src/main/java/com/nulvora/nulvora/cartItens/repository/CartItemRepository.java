@@ -4,6 +4,7 @@ import com.nulvora.nulvora.cartItens.entity.CartItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,4 +19,11 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     List<CartItem> findByCartId(Long cartId);
 
     Page<CartItem> findByCartId(Long cartId, Pageable pageable);
+
+    @Query("""
+    SELECT COALESCE(SUM(ci.quantity), 0)
+    FROM CartItem ci
+    WHERE ci.cart.id = :cartId
+""")
+    Integer countTotalItemsByCartId(Long cartId);
 }

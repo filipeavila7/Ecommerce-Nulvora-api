@@ -91,7 +91,15 @@ public class WishListItemService {
         wishListItemRepository.delete(wishListItem);
     }
 
+    // boleano para verificar se o produto esta na lista de desejos
+    public boolean isInWishList(Long productId){
+        // pega a lista do usuario
+        WishList wishList = wishListRepository.findByUserId(globalHelperService.getLoggedUser().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Lista de desejos não encontrada"));
 
+        return wishListItemRepository.existsByWishListIdAndProductId(wishList.getId(), productId);
+    }
 
 
 }

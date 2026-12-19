@@ -56,7 +56,8 @@ public interface ProductMapper {
     @Mapping(target = "categoryName", source = "product.category.name")
     ProductDetailsResponse toDetailsResponse(
             Product product,
-            List<ProductVariantDetailsResponse> variants
+            List<ProductVariantDetailsResponse> variants,
+            boolean isInWishlist
     );
 
 

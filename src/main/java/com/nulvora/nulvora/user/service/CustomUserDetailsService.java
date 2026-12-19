@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+// classe inutil pois o jwt a faz todos os trabalhos dele de extrair o user logado no contexto
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
