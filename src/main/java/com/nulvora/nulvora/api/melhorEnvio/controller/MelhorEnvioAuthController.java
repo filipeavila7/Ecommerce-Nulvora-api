@@ -1,6 +1,7 @@
 package com.nulvora.nulvora.api.melhorEnvio.controller;
 
 
+import com.nulvora.nulvora.api.melhorEnvio.dto.MelhorEnvioTokenResponse;
 import com.nulvora.nulvora.api.melhorEnvio.service.MelhorEnvioAuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -30,6 +31,8 @@ public class MelhorEnvioAuthController {
 
     @GetMapping("/callback")
     public ResponseEntity<String> callback(@RequestParam String code) {
-        return ResponseEntity.ok("Código recebido: " + code);
+        authService.exchangeCode(code);
+
+        return ResponseEntity.ok("Integração com Melhor Envio autorizada com sucesso!");
     }
 }
