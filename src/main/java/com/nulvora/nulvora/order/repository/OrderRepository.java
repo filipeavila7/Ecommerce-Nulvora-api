@@ -20,6 +20,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Page<Order> findAllByUserId(Long userId, Pageable pageable);
 
+
+    Page<Order> findAllByUserIdAndStatus(
+            Long userId,
+            OrderStatus status,
+            Pageable pageable
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
     SELECT o

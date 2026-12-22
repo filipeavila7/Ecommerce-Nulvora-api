@@ -6,6 +6,8 @@ import com.nulvora.nulvora.address.dto.response.AddressResponse;
 import com.nulvora.nulvora.address.entity.Address;
 import com.nulvora.nulvora.address.mapper.AddressMapper;
 import com.nulvora.nulvora.address.repository.AddressRepository;
+import com.nulvora.nulvora.api.viaCep.client.ViaCepClient;
+import com.nulvora.nulvora.api.viaCep.dto.ViaCepResponse;
 import com.nulvora.nulvora.helper.GlobalHelperService;
 import com.nulvora.nulvora.user.entity.User;
 import lombok.RequiredArgsConstructor;
@@ -22,9 +24,31 @@ public class AddressService {
     private final AddressRepository addressRepository;
     private final AddressMapper addressMapper;
     private final GlobalHelperService globalHelperService;
+    private final ViaCepClient viaCepClient;
 
 
-    // FIXME - refatorar essa service e adaptar para a api de cep
+    // usar a api do viaCep para pegar informaçõe do endereço pelo cep
+    public ViaCepResponse findAddressByZipCode(String zipCode) {
+        String normalizedZipCode = normalizeZipCode(zipCode);
+
+        if (!normalizedZipCode.matches("\\d{8}")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O CEP deve possuir 8 dígitos"
+            );
+        }
+
+        ViaCepResponse response = viaCepClient.findByZipCode(normalizedZipCode);
+
+        if (Boolean.TRUE.equals(response.error())) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "CEP não encontrado"
+            );
+        }
+
+        return response;
+    }
 
     // get de todos os endereços do usuario logado
     public Page<AddressResponse> getMyAddress(Pageable pageable){
@@ -70,6 +94,9 @@ public class AddressService {
         // coloca o cep normalizado
         address.setZipCode(zipCode);
 
+        // Define como padrão caso seja o primeiro endereço do usuário
+        address.setDefaultAddress(!addressRepository.existsByUserId(loggedUser.getId()));
+
         // relaciona com o user logado
         address.setUser(loggedUser);
 
@@ -79,8 +106,11 @@ public class AddressService {
 
     // editar o endereço pelo id
     @Transactional
-    public AddressResponse updateAddress(PutAddressRequest request, Long addressId){
+    public AddressResponse updateAddress(PutAddressRequest request, Long addressId) {
         Address address = findAddressById(addressId);
+
+        // Guarda o estado original do endereço padrão
+        boolean wasDefault = address.isDefaultAddress();
 
         // Atualiza somente os campos enviados
         addressMapper.updateEntity(request, address);
@@ -93,6 +123,36 @@ public class AddressService {
                         ? ""
                         : address.getComplement().trim()
         );
+
+        // Gerencia a alteração do endereço padrão
+        if (request.defaultAddress() != null) {
+
+            if (request.defaultAddress()) {
+
+                // Remove o padrão dos outros endereços
+                addressRepository.removeDefaultFromOthers(
+                        address.getUser().getId(),
+                        address.getId()
+                );
+
+                address.setDefaultAddress(true);
+
+            } else if (wasDefault) {
+
+                // Procura outro endereço para assumir como padrão
+                addressRepository.findFirstByUserIdAndIdNotOrderByIdAsc(
+                        address.getUser().getId(),
+                        address.getId()
+                ).ifPresentOrElse(
+                        otherAddress -> {
+                            otherAddress.setDefaultAddress(true);
+                            address.setDefaultAddress(false);
+                        },
+                        // Se for o único endereço, mantém como padrão
+                        () -> address.setDefaultAddress(true)
+                );
+            }
+        }
 
         // Verifica duplicidade, ignorando o próprio endereço
         if (addressRepository.existsByUserIdAndZipCodeAndStreetAndNumberAndComplementAndIdNot(

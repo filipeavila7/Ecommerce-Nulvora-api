@@ -86,6 +86,18 @@ public class OrderService {
                 .map(orderMapper::toOrderResponse);
     }
 
+    // get de pedidos de acordo com o status
+    public Page<OrderResponse> getOrdersByStatus(
+            OrderStatus status,
+            Pageable pageable
+    ) {
+        User loggedUser = globalHelperService.getLoggedUser();
+
+        return orderRepository
+                .findAllByUserIdAndStatus(loggedUser.getId(), status, pageable)
+                .map(orderMapper::toOrderResponse);
+    }
+
     // enviar pedido
     @Transactional
     public void shipOrder(Long orderId) {

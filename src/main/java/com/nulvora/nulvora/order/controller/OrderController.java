@@ -3,6 +3,7 @@ package com.nulvora.nulvora.order.controller;
 import com.nulvora.nulvora.order.dto.request.OrderRequest;
 import com.nulvora.nulvora.order.dto.response.OrderCheckoutResponse;
 import com.nulvora.nulvora.order.dto.response.OrderResponse;
+import com.nulvora.nulvora.order.entity.OrderStatus;
 import com.nulvora.nulvora.order.service.OrderService;
 import com.stripe.exception.StripeException;
 import jakarta.validation.Valid;
@@ -31,6 +32,20 @@ public class OrderController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(orderService.createOrder(request));
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<OrderResponse>> getOrders(
+            @RequestParam(required = false) OrderStatus status,
+            Pageable pageable
+    ) {
+        if (status == null) {
+            return ResponseEntity.ok(orderService.getUserOrders(pageable));
+        }
+
+        return ResponseEntity.ok(
+                orderService.getOrdersByStatus(status, pageable)
+        );
     }
 
     // get de todos os pedidos do usuario

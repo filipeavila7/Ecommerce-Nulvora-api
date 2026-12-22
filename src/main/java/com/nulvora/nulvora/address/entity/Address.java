@@ -53,4 +53,7 @@ public class Address {
 
     @Column
     private String complement;
+
+    @Column(nullable = false)
+    private boolean defaultAddress = false;
 }
