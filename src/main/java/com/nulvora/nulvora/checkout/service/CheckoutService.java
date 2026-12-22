@@ -1,5 +1,7 @@
 package com.nulvora.nulvora.checkout.service;
 
+import com.nulvora.nulvora.api.melhorEnvio.config.ShippingService;
+import com.nulvora.nulvora.api.melhorEnvio.dto.ShippingOptionResponse;
 import com.nulvora.nulvora.checkout.dto.request.CheckoutItemRequest;
 import com.nulvora.nulvora.checkout.dto.request.CheckoutRequest;
 import com.nulvora.nulvora.checkout.dto.response.CheckoutItemResponse;
@@ -33,7 +35,7 @@ public class CheckoutService {
     private final PromotionProductService promotionProductService;
     private final PromotionProductRepository promotionProductRepository;
     private final PromotionService promotionService;
-
+    private final ShippingService shippingService;
     private final CouponRepository couponRepository;
     private final UserCouponService userCouponService;
 
@@ -69,16 +71,18 @@ public class CheckoutService {
             promotionDiscount = promotionDiscount.add(item.totalDiscount());
         }
 
+        var shippingIformations = shippingService.calculateShipping(subtotal);
+
         // calcula o desconto do cupom caso tenha aplicado
         BigDecimal couponDiscount = calculateCoupon(
                 subtotal,
-                SHIPPING_COST,
+                shippingIformations.shipping().price(),
                 request.couponCode()
         );
 
         // calcula o total
         BigDecimal total = subtotal
-                .add(SHIPPING_COST)
+                .add(shippingIformations.shipping().price())
                 .subtract(couponDiscount);
 
         // monta o dto
@@ -88,8 +92,9 @@ public class CheckoutService {
                 promotionDiscount,
                 subtotal,
                 couponDiscount,
-                SHIPPING_COST,
-                total
+                shippingIformations.shipping().price(),
+                total,
+                shippingIformations
         );
     }
 

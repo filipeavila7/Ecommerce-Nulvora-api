@@ -57,6 +57,7 @@ public class OrderCreationService {
                 LocalDateTime.now().plusMinutes(30)
         );
 
+        // TODO - usar o metodo de calcular o frete
         // Valor padrão de frete por enquanto
         order.setShippingCost(BigDecimal.TEN);
 

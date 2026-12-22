@@ -49,4 +49,7 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
     AND a.id <> :addressId
 """)
     void removeDefaultFromOthers(Long userId, Long addressId);
+
+
+    Optional<Address> findByUserIdAndDefaultAddressTrue(Long userId);
 }

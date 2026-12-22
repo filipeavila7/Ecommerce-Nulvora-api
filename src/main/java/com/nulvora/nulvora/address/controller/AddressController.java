@@ -1,13 +1,14 @@
 package com.nulvora.nulvora.address.controller;
 
+import com.nulvora.nulvora.address.dto.request.AddressRequest;
+import com.nulvora.nulvora.address.dto.response.AddressResponse;
 import com.nulvora.nulvora.address.service.AddressService;
 import com.nulvora.nulvora.api.viaCep.dto.ViaCepResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,4 +24,14 @@ public class AddressController {
                 addressService.findAddressByZipCode(zipCode)
         );
     }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public AddressResponse createAddress(
+            @Valid @RequestBody AddressRequest request
+    ) {
+        return addressService.createAdress(request);
+    }
+
+
 }

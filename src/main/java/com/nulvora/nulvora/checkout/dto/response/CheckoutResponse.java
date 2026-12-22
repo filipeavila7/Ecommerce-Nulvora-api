@@ -12,5 +12,6 @@ public record CheckoutResponse(
 
         BigDecimal couponDiscount,
         BigDecimal shippingCost,
-        BigDecimal total
+        BigDecimal total,
+        CheckoutShippingResponse checkoutShippingResponse
 ) {}
