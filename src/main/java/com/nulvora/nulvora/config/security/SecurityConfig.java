@@ -69,6 +69,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/category/**").permitAll()
                         .requestMatchers("/api/webhooks/stripe").permitAll()
                         .requestMatchers(
+                                "/api/shipping/oauth/authorize",
+                                "/api/shipping/oauth/callback"
+                        ).permitAll()
+                        .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",

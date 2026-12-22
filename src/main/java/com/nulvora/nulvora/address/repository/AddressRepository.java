@@ -44,7 +44,7 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
     @Modifying
     @Query("""
     UPDATE Address a
-    SET a.isDefault = false
+    SET a.defaultAddress = false
     WHERE a.user.id = :userId
     AND a.id <> :addressId
 """)
