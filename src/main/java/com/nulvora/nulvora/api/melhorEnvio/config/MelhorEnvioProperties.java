@@ -7,6 +7,8 @@ public record MelhorEnvioProperties(
         String clientId,
         String clientSecret,
         String redirectUri,
-        String baseUrl
+        String baseUrl,
+        String userAgent,
+        String originPostalCode
 ) {
 }

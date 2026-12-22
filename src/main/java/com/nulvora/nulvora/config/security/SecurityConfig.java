@@ -69,6 +69,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/category/**").permitAll()
                         .requestMatchers("/api/webhooks/stripe").permitAll()
                         .requestMatchers(
+                                "/api/shipping/calculate",
+                                "/api/shipping/oauth/authorize",
+                                "/api/shipping/oauth/callback"
+                        ).permitAll()
+                        .requestMatchers(
                                 "/api/shipping/oauth/authorize",
                                 "/api/shipping/oauth/callback"
                         ).permitAll()
