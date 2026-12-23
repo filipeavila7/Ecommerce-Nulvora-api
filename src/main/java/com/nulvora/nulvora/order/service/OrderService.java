@@ -50,9 +50,6 @@ public class OrderService {
     private final OrderFailureService orderFailureService;
 
 
-    // TODO - fazer integração com API de cálculo de frete
-    // FIXME - adicionar verificação de estoque disponível antes de criar o pedido
-
     public OrderCheckoutResponse createOrder(OrderRequest request)
             throws StripeException {
 

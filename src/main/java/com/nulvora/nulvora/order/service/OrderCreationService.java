@@ -1,5 +1,6 @@
 package com.nulvora.nulvora.order.service;
 
+import com.nulvora.nulvora.api.melhorEnvio.config.ShippingService;
 import com.nulvora.nulvora.coupon.entity.Coupon;
 import com.nulvora.nulvora.coupon.repository.CouponRepository;
 import com.nulvora.nulvora.helper.GlobalHelperService;
@@ -38,6 +39,8 @@ public class OrderCreationService {
     private final CouponRepository couponRepository;
     private final PaymentService paymentService;
     private final UserCouponService userCouponService;
+    private final ShippingService shippingService;
+    private final OrderAddressService orderAddressService;
 
     @Transactional
     public Payment createOrder(OrderRequest request) {
@@ -56,10 +59,6 @@ public class OrderCreationService {
         order.setStockReservationExpiresAt(
                 LocalDateTime.now().plusMinutes(30)
         );
-
-        // TODO - usar o metodo de calcular o frete
-        // Valor padrão de frete por enquanto
-        order.setShippingCost(BigDecimal.TEN);
 
         // Inicializa os valores financeiros
         BigDecimal originalSubtotal = BigDecimal.ZERO;
@@ -92,6 +91,10 @@ public class OrderCreationService {
         order.setPromotionDiscount(promotionDiscount);
         order.setSubtotal(subtotal);
 
+        // calcula o frete com base no subtotal original
+        var shippingIformations = shippingService.calculateShipping(originalSubtotal);
+        order.setShippingCost(shippingIformations.shipping().price());
+
         // Inicializa o desconto do cupom
         order.setCouponDiscount(BigDecimal.ZERO);
 
@@ -115,6 +118,10 @@ public class OrderCreationService {
 
         // Salva o pedido
         Order savedOrder = orderRepository.save(order);
+
+        // cria snapshots de endereço e transportadora
+        orderAddressService.createAddressSnapShot(shippingIformations, savedOrder);
+
 
         // Cria o registro de pagamento
         return paymentService.createPayment(savedOrder);

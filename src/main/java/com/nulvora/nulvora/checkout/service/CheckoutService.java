@@ -1,7 +1,6 @@
 package com.nulvora.nulvora.checkout.service;
 
 import com.nulvora.nulvora.api.melhorEnvio.config.ShippingService;
-import com.nulvora.nulvora.api.melhorEnvio.dto.ShippingOptionResponse;
 import com.nulvora.nulvora.checkout.dto.request.CheckoutItemRequest;
 import com.nulvora.nulvora.checkout.dto.request.CheckoutRequest;
 import com.nulvora.nulvora.checkout.dto.response.CheckoutItemResponse;
@@ -39,9 +38,6 @@ public class CheckoutService {
     private final CouponRepository couponRepository;
     private final UserCouponService userCouponService;
 
-    // valor fixo de frete por enquanto
-    // TODO - calcular o valor do frete pela api
-    private static final BigDecimal SHIPPING_COST = BigDecimal.TEN;
 
     // checkout antes de criar o produto
     public CheckoutResponse preview(CheckoutRequest request) {
@@ -71,7 +67,7 @@ public class CheckoutService {
             promotionDiscount = promotionDiscount.add(item.totalDiscount());
         }
 
-        var shippingIformations = shippingService.calculateShipping(subtotal);
+        var shippingIformations = shippingService.calculateShipping(originalSubtotal);
 
         // calcula o desconto do cupom caso tenha aplicado
         BigDecimal couponDiscount = calculateCoupon(

@@ -24,6 +24,8 @@ public class OrderController {
 
     private final OrderService orderService;
 
+    // TODO - criar enpoint de detalhes de um pedido
+
     // criar pedido
     @PostMapping()
     public ResponseEntity<OrderCheckoutResponse> createOrder(

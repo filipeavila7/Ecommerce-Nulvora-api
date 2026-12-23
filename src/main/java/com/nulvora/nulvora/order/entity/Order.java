@@ -21,7 +21,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "orders")
-public class    Order extends BaseEntity {
+public class Order extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -62,12 +62,21 @@ public class    Order extends BaseEntity {
     @OneToMany(mappedBy = "order")
     private List<Payment> payments;
 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "coupon_id")
     private Coupon coupon;
 
-
     @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)
     private Shipment shipment;
+
+    // snapShot do endereço do cliente
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "order_address_id")
+    private OrderAddress address;
+
+
+    // snapShot das informações da transportadora
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "shipping_id")
+    private OrderShipping shipping;
 }
