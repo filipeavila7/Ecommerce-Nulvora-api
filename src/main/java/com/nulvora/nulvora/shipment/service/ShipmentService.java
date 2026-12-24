@@ -68,6 +68,7 @@ public class ShipmentService { // TODO - faltando testar
         Shipment shipment = new Shipment();
 
         shipment.setOrder(order);
+        order.setStatus(OrderStatus.PROCESSING);
         shipment.setStatus(ShipmentStatus.PREPARING);
         shipment.setTrackingCode(generateTrackingCode());
 

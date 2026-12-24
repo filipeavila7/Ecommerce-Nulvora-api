@@ -28,6 +28,7 @@ public record OrderDetailsResponse(
 
         OrderAddressResponse address,
         OrderShippingResponse shipping,
+        LocalDateTime stockReservationExpiresAt,
 
         String checkoutUrl
 

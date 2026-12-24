@@ -22,7 +22,7 @@ public record OrderResponse(
         BigDecimal shippingCost,
         BigDecimal total,
         String checkoutUrl,
-
+        LocalDateTime stockReservationExpiresAt,
         LocalDateTime createdAt,
         List<OrderItemResponse> orderItems,
         CouponResponse coupon

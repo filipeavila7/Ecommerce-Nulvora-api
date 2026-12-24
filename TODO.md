@@ -3,7 +3,7 @@
 Este documento representa o levantamento arquitetural completo e o backlog técnico executável para o desenvolvimento da API da **NuVora**. O projeto foi analisado detalhadamente a partir do código-fonte existente, identificando o estado real de cada componente, débitos técnicos, decisões pendentes e dependências entre módulos.
 
 ---
-
+stripe listen --forward-to localhost:8080/api/webhooks/stripe
 ## 📊 Legenda de Status e Prioridades
 
 ### Status
