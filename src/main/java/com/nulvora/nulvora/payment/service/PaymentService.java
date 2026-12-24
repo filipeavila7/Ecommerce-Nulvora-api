@@ -58,8 +58,10 @@ public class PaymentService {
         StripeCheckoutResponse response =
                 stripePaymentService.createCheckoutSession(payment);
 
-        // adciona na entidade de pagamento
+        // adiciona na entidade de pagamento
         payment.setStripeCheckoutSessionId(response.sessionId());
+
+        payment.setCheckoutUrl(response.checkoutUrl());
 
         paymentRepository.save(payment);
 

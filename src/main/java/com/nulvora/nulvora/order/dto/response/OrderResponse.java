@@ -21,6 +21,7 @@ public record OrderResponse(
         BigDecimal subtotal,
         BigDecimal shippingCost,
         BigDecimal total,
+        String checkoutUrl,
 
         LocalDateTime createdAt,
         List<OrderItemResponse> orderItems,

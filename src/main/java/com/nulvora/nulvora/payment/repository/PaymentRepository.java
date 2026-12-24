@@ -9,10 +9,31 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
+
+    public interface PaymentCheckoutProjection {
+        Long getOrderId();
+        String getCheckoutUrl();
+    }
+
+
+    @Query("""
+    SELECT p.order.id AS orderId, p.checkoutUrl AS checkoutUrl
+    FROM Payment p
+    WHERE p.order.id IN :orderIds
+    ORDER BY p.createdAt DESC
+""")
+    List<PaymentCheckoutProjection> findCheckoutUrlsByOrderIds(
+            @Param("orderIds") List<Long> orderIds
+    );
+
+
+
+    Optional<Payment> findFirstByOrderIdOrderByCreatedAtDesc(Long orderId);
 
     // localizar o pagamento a partir da sessão do Checkout.
     Optional<Payment> findByStripeCheckoutSessionId(String sessionId);

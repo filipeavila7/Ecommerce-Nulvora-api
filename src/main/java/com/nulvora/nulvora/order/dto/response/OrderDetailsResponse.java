@@ -27,7 +27,9 @@ public record OrderDetailsResponse(
         CouponResponse coupon,
 
         OrderAddressResponse address,
-        OrderShippingResponse shipping
+        OrderShippingResponse shipping,
+
+        String checkoutUrl
 
 
 

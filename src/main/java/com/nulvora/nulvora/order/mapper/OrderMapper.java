@@ -18,10 +18,11 @@ import java.util.List;
 @Mapper(componentModel = "spring", uses = CouponMapper.class, imports = MediaUtils.class)
 public interface OrderMapper {
 
+    @Mapping(target = "checkoutUrl", source = "checkoutUrl")
+    OrderResponse toOrderResponse(Order order, String checkoutUrl);
 
-    OrderResponse toOrderResponse(Order order);
-
-    OrderDetailsResponse toOrderDetailsResponse(Order order);
+    @Mapping(target = "checkoutUrl", source = "checkoutUrl")
+    OrderDetailsResponse toOrderDetailsResponse(Order order, String checkoutUrl);
 
     @Mapping(target = "checkoutUrl", source = "checkoutUrl")
     OrderCheckoutResponse toOrderCheckoutResponse(Order order, String checkoutUrl);

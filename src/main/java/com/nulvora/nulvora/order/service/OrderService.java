@@ -3,7 +3,6 @@ package com.nulvora.nulvora.order.service;
 
 import com.nulvora.nulvora.api.stripe.dto.response.StripeCheckoutResponse;
 import com.nulvora.nulvora.coupon.entity.Coupon;
-import com.nulvora.nulvora.coupon.repository.CouponRepository;
 import com.nulvora.nulvora.helper.GlobalHelperService;
 import com.nulvora.nulvora.order.dto.request.OrderRequest;
 import com.nulvora.nulvora.order.dto.response.OrderCheckoutResponse;
@@ -14,11 +13,9 @@ import com.nulvora.nulvora.order.entity.OrderStatus;
 import com.nulvora.nulvora.order.mapper.OrderMapper;
 import com.nulvora.nulvora.order.repository.OrderRepository;
 import com.nulvora.nulvora.orderAssignment.service.OrderAssignmentService;
-import com.nulvora.nulvora.orderItens.entity.OrderItem;
-import com.nulvora.nulvora.orderItens.service.OrderItemService;
 import com.nulvora.nulvora.payment.entity.Payment;
+import com.nulvora.nulvora.payment.repository.PaymentRepository;
 import com.nulvora.nulvora.payment.service.PaymentService;
-import com.nulvora.nulvora.productVariant.service.ProductVariantService;
 import com.nulvora.nulvora.shipment.service.ShipmentService;
 import com.nulvora.nulvora.user.entity.User;
 import com.nulvora.nulvora.userCoupon.entity.UserCoupon;
@@ -35,6 +32,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -43,6 +43,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final GlobalHelperService globalHelperService;
+    private final PaymentRepository paymentRepository;
     private final OrderMapper orderMapper;
     private final UserCouponService userCouponService;
     private final PaymentService paymentService;
@@ -65,6 +66,7 @@ public class OrderService {
             StripeCheckoutResponse checkout =
                     paymentService.initializePayment(payment);
 
+
             return orderMapper.toOrderCheckoutResponse(
                     payment.getOrder(),
                     checkout.checkoutUrl()
@@ -81,20 +83,73 @@ public class OrderService {
 
     // get de todos os pedidos do usuario
     public Page<OrderResponse> getUserOrders(Pageable pageable) {
-        return orderRepository.findAllByUserId(globalHelperService.getLoggedUser().getId(), pageable)
-                .map(orderMapper::toOrderResponse);
+
+        User loggedUser = globalHelperService.getLoggedUser();
+
+        Page<Order> orders = orderRepository
+                .findAllByUserId(loggedUser.getId(), pageable);
+
+        List<Long> pendingOrderIds = orders.getContent()
+                .stream()
+                .filter(order -> order.getStatus() == OrderStatus.PENDING)
+                .map(Order::getId)
+                .toList();
+
+        Map<Long, String> checkoutUrls = new HashMap<>();
+
+        if (!pendingOrderIds.isEmpty()) {
+            paymentRepository.findCheckoutUrlsByOrderIds(pendingOrderIds)
+                    .forEach(payment ->
+                            checkoutUrls.putIfAbsent(
+                                    payment.getOrderId(),
+                                    payment.getCheckoutUrl()
+                            )
+                    );
+        }
+
+        return orders.map(order ->
+                orderMapper.toOrderResponse(
+                        order,
+                        checkoutUrls.get(order.getId())
+                )
+        );
     }
 
-    // get de pedidos de acordo com o status
+
+    // get de todos os pedidos pelo status
     public Page<OrderResponse> getOrdersByStatus(
             OrderStatus status,
             Pageable pageable
     ) {
         User loggedUser = globalHelperService.getLoggedUser();
 
-        return orderRepository
-                .findAllByUserIdAndStatus(loggedUser.getId(), status, pageable)
-                .map(orderMapper::toOrderResponse);
+        Page<Order> orders = orderRepository
+                .findAllByUserIdAndStatus(loggedUser.getId(), status, pageable);
+
+        Map<Long, String> checkoutUrls = new HashMap<>();
+
+        if (status == OrderStatus.PENDING && !orders.isEmpty()) {
+
+            List<Long> orderIds = orders.getContent()
+                    .stream()
+                    .map(Order::getId)
+                    .toList();
+
+            paymentRepository.findCheckoutUrlsByOrderIds(orderIds)
+                    .forEach(payment ->
+                            checkoutUrls.putIfAbsent(
+                                    payment.getOrderId(),
+                                    payment.getCheckoutUrl()
+                            )
+                    );
+        }
+
+        return orders.map(order ->
+                orderMapper.toOrderResponse(
+                        order,
+                        checkoutUrls.get(order.getId())
+                )
+        );
     }
 
     // enviar pedido
@@ -124,17 +179,29 @@ public class OrderService {
         shipmentService.startShipment(order);
     }
 
-    // detalhes de um pedido pelo o orderId
-    public OrderDetailsResponse getOrderByOrderId(UUID orderId){
+    // detalhes de um pedido pelo orderId
+    public OrderDetailsResponse getOrderByOrderId(UUID orderId) {
+
         User loggedUser = globalHelperService.getLoggedUser();
 
-        Order order = orderRepository.findByUserIdAndOrderId(loggedUser.getId(), orderId)
+        Order order = orderRepository
+                .findByUserIdAndOrderId(loggedUser.getId(), orderId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Pedido não encontrado"
                 ));
 
-        return orderMapper.toOrderDetailsResponse(order);
+        String checkoutUrl = null;
+
+        // mostrar url de pagar caso o pedido esteja como pending
+        if (order.getStatus() == OrderStatus.PENDING) {
+            checkoutUrl = paymentRepository
+                    .findFirstByOrderIdOrderByCreatedAtDesc(order.getId())
+                    .map(Payment::getCheckoutUrl)
+                    .orElse(null);
+        }
+
+        return orderMapper.toOrderDetailsResponse(order, checkoutUrl);
     }
 
     // Valida se o cupom pode ser aplicado

@@ -25,6 +25,9 @@ public class Payment extends BaseEntity {
     @Column(unique = true)
     private String stripeCheckoutSessionId;
 
+    @Column(columnDefinition = "TEXT", nullable = true)
+    private String checkoutUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentStatus status;
