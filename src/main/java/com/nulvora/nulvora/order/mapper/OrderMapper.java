@@ -2,32 +2,44 @@ package com.nulvora.nulvora.order.mapper;
 
 
 import com.nulvora.nulvora.coupon.mapper.CouponMapper;
-import com.nulvora.nulvora.order.dto.response.OrderCheckoutResponse;
-import com.nulvora.nulvora.order.dto.response.OrderResponse;
+import com.nulvora.nulvora.order.dto.response.*;
 import com.nulvora.nulvora.order.entity.Order;
+import com.nulvora.nulvora.order.entity.OrderAddress;
+import com.nulvora.nulvora.order.entity.OrderShipping;
 import com.nulvora.nulvora.orderItens.dto.response.OrderItemResponse;
 import com.nulvora.nulvora.orderItens.entity.OrderItem;
 import com.nulvora.nulvora.productImg.entity.ProductImg;
+import com.nulvora.nulvora.upload.utils.MediaUtils;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", uses = CouponMapper.class)
+@Mapper(componentModel = "spring", uses = CouponMapper.class, imports = MediaUtils.class)
 public interface OrderMapper {
 
 
     OrderResponse toOrderResponse(Order order);
 
+    OrderDetailsResponse toOrderDetailsResponse(Order order);
+
     @Mapping(target = "checkoutUrl", source = "checkoutUrl")
     OrderCheckoutResponse toOrderCheckoutResponse(Order order, String checkoutUrl);
 
+    @Mapping(
+            target = "imageUrl",
+            expression = "java(MediaUtils.toPublicUrl(getPrimaryImageUrl(orderItem.getProductVariant().getProductImgs())))"
+    )
     @Mapping(target = "productVariantId", source = "productVariant.id")
     @Mapping(target = "productName", source = "productVariant.product.name")
     @Mapping(target = "variantName", source = "productVariant.name")
     @Mapping(target = "sku", source = "productVariant.sku")
-    @Mapping(target = "imageUrl", source = "productVariant.productImgs")
     OrderItemResponse toOrderItemResponse(OrderItem orderItem);
+
+
+    OrderAddressResponse toOrderAddressResponse(OrderAddress orderAddress);
+
+    OrderShippingResponse toOrderShippingResponse(OrderShipping orderShipping);
 
     default String getPrimaryImageUrl(List<ProductImg> images) {
         return images.stream()

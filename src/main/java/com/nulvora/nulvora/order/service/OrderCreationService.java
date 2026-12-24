@@ -27,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -54,6 +55,7 @@ public class OrderCreationService {
         Order order = new Order();
         order.setUser(loggedUser);
         order.setStatus(OrderStatus.PENDING);
+        order.setOrderId(UUID.randomUUID());
 
         // Define o prazo da reserva
         order.setStockReservationExpiresAt(

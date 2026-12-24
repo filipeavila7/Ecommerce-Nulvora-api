@@ -2,6 +2,7 @@ package com.nulvora.nulvora.order.controller;
 
 import com.nulvora.nulvora.order.dto.request.OrderRequest;
 import com.nulvora.nulvora.order.dto.response.OrderCheckoutResponse;
+import com.nulvora.nulvora.order.dto.response.OrderDetailsResponse;
 import com.nulvora.nulvora.order.dto.response.OrderResponse;
 import com.nulvora.nulvora.order.entity.OrderStatus;
 import com.nulvora.nulvora.order.service.OrderService;
@@ -17,14 +18,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/order")
 @RequiredArgsConstructor
 public class OrderController {
 
     private final OrderService orderService;
-
-    // TODO - criar enpoint de detalhes de um pedido
 
     // criar pedido
     @PostMapping()
@@ -50,16 +51,11 @@ public class OrderController {
         );
     }
 
-    // get de todos os pedidos do usuario
-    @GetMapping("/my-orders")
-    public ResponseEntity<Page<OrderResponse>> getUserOrders(
-            @PageableDefault(
-                    size = 12,
-                    sort = "createdAt",
-                    direction = Sort.Direction.DESC
-            ) Pageable pageable
+    @GetMapping("/{orderId}")
+    public ResponseEntity<OrderDetailsResponse> getOrderByOrderId(
+            @PathVariable UUID orderId
     ) {
-        return ResponseEntity.ok(orderService.getUserOrders(pageable));
+        return ResponseEntity.ok(orderService.getOrderByOrderId(orderId));
     }
 
 

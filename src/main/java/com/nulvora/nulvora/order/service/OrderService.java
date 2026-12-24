@@ -7,6 +7,7 @@ import com.nulvora.nulvora.coupon.repository.CouponRepository;
 import com.nulvora.nulvora.helper.GlobalHelperService;
 import com.nulvora.nulvora.order.dto.request.OrderRequest;
 import com.nulvora.nulvora.order.dto.response.OrderCheckoutResponse;
+import com.nulvora.nulvora.order.dto.response.OrderDetailsResponse;
 import com.nulvora.nulvora.order.dto.response.OrderResponse;
 import com.nulvora.nulvora.order.entity.Order;
 import com.nulvora.nulvora.order.entity.OrderStatus;
@@ -33,7 +34,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -120,6 +122,19 @@ public class OrderService {
 
         // inicia a simulação do envio
         shipmentService.startShipment(order);
+    }
+
+    // detalhes de um pedido pelo o orderId
+    public OrderDetailsResponse getOrderByOrderId(UUID orderId){
+        User loggedUser = globalHelperService.getLoggedUser();
+
+        Order order = orderRepository.findByUserIdAndOrderId(loggedUser.getId(), orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pedido não encontrado"
+                ));
+
+        return orderMapper.toOrderDetailsResponse(order);
     }
 
     // Valida se o cupom pode ser aplicado

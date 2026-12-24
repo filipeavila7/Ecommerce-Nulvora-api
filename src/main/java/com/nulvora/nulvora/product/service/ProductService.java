@@ -234,6 +234,8 @@ public class ProductService {
         return mapProductsWithPromotions(products, minPrices);
     }
 
+    // TODO - criar serviço de pegar produtos pelo parametro de categoria
+
     // mapear para productSumaryResponse passando o menor preço dentre as variantes do produto
     public Page<ProductSumaryResponse> mapProductsWithPromotions(
             Page<Product> products,

@@ -7,10 +7,12 @@ import com.nulvora.nulvora.orderItens.dto.response.OrderItemResponse;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 public record OrderResponse(
         Long id,
         OrderStatus status,
+        UUID orderId,
 
         BigDecimal originalSubtotal,
         BigDecimal promotionDiscount,

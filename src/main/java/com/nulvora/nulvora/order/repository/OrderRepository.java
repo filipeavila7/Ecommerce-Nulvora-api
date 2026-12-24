@@ -14,12 +14,14 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Page<Order> findAllByUserId(Long userId, Pageable pageable);
 
+    Optional<Order> findByUserIdAndOrderId(Long userId, UUID orderId);
 
     Page<Order> findAllByUserIdAndStatus(
             Long userId,
