@@ -29,6 +29,8 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
 
     List<Product> findAllByCategoryId(Long categoryId);
 
+    Page<Product> findAllByCategoryId(Long categoryId, Pageable pageable);
+
     // retorna todos os produtos ativos ja montando o dto e com seus respectivos preços minimos dentre as variantes
     @Query("""
     SELECT new com.nulvora.nulvora.product.dto.response.ProductSumaryResponse(

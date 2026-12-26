@@ -3,6 +3,7 @@ package com.nulvora.nulvora.order.dto.response;
 import com.nulvora.nulvora.coupon.dto.response.CouponResponse;
 import com.nulvora.nulvora.order.entity.OrderStatus;
 import com.nulvora.nulvora.orderItens.dto.response.OrderItemResponse;
+import com.nulvora.nulvora.shipmentEvent.dto.response.ShipmentEventResponse;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -30,7 +31,9 @@ public record OrderDetailsResponse(
         OrderShippingResponse shipping,
         LocalDateTime stockReservationExpiresAt,
 
-        String checkoutUrl
+        String checkoutUrl,
+
+        ShipmentEventResponse shipmentEvent
 
 
 

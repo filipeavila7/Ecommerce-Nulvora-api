@@ -1,6 +1,7 @@
 package com.nulvora.nulvora.product.service;
 
 import com.nulvora.nulvora.category.entity.Category;
+import com.nulvora.nulvora.category.repository.CategoryRepository;
 import com.nulvora.nulvora.category.service.CategoryService;
 import com.nulvora.nulvora.helper.GlobalHelperService;
 import com.nulvora.nulvora.product.dto.request.ProductAttributeRequest;
@@ -33,8 +34,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 
 import java.math.BigDecimal;
@@ -60,6 +63,7 @@ public class ProductService {
     private final ProductVariantMapper productVariantMapper;
     private final ProductPricingService productPricingService;
     private final WishListItemService wishListItemService;
+    private final CategoryRepository categoryRepository;
 
 
 
@@ -234,7 +238,39 @@ public class ProductService {
         return mapProductsWithPromotions(products, minPrices);
     }
 
-    // TODO - criar serviço de pegar produtos pelo parametro de categoria
+    // pegar todos os produtos de uma categoria
+    public Page<ProductSumaryResponse> getProductsByCategory(Pageable pageable, Long categoryId){
+
+        if (!categoryRepository.existsById(categoryId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Categoria não encontrada"
+            );
+        }
+
+        Page<Product> products = productRepository.findAllByCategoryId(categoryId, pageable);
+
+        if (products.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        List<Long> productIds = products.getContent()
+                .stream()
+                .map(Product::getId)
+                .toList();
+
+        Map<Long, BigDecimal> minPrices = new HashMap<>();
+
+        // pega o preço mínimo
+        productRepository.findMinPricesByProductIds(productIds)
+                .forEach(row -> minPrices.put(
+                        (Long) row[0],
+                        (BigDecimal) row[1]
+                ));
+
+
+        return mapProductsWithPromotions(products, minPrices);
+    }
 
     // mapear para productSumaryResponse passando o menor preço dentre as variantes do produto
     public Page<ProductSumaryResponse> mapProductsWithPromotions(

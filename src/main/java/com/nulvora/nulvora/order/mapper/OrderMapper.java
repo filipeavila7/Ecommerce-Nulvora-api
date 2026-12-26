@@ -9,6 +9,7 @@ import com.nulvora.nulvora.order.entity.OrderShipping;
 import com.nulvora.nulvora.orderItens.dto.response.OrderItemResponse;
 import com.nulvora.nulvora.orderItens.entity.OrderItem;
 import com.nulvora.nulvora.productImg.entity.ProductImg;
+import com.nulvora.nulvora.shipmentEvent.dto.response.ShipmentEventResponse;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -22,7 +23,8 @@ public interface OrderMapper {
     OrderResponse toOrderResponse(Order order, String checkoutUrl);
 
     @Mapping(target = "checkoutUrl", source = "checkoutUrl")
-    OrderDetailsResponse toOrderDetailsResponse(Order order, String checkoutUrl);
+    @Mapping(target = "shipmentEvent", source = "shipmentEvent")
+    OrderDetailsResponse toOrderDetailsResponse(Order order, String checkoutUrl, ShipmentEventResponse shipmentEvent);
 
     @Mapping(target = "checkoutUrl", source = "checkoutUrl")
     OrderCheckoutResponse toOrderCheckoutResponse(Order order, String checkoutUrl);

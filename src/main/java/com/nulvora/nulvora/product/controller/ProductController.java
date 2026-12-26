@@ -68,6 +68,16 @@ public class ProductController {
         return ResponseEntity.ok(productService.updateProduct(productId, request));
     }
 
+    @GetMapping("/category/{categoryId}")
+    public ResponseEntity<Page<ProductSumaryResponse>> getProductsByCategory(
+            @PathVariable Long categoryId,
+            @PageableDefault(size = 12, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable
+    ) {
+        return ResponseEntity.ok(
+                productService.getProductsByCategory(pageable, categoryId)
+        );
+    }
 
     @GetMapping("/search")
     public ResponseEntity<Page<ProductSumaryResponse>> search(
@@ -78,6 +88,5 @@ public class ProductController {
                 productService.search(search, pageable)
         );
     }
-
 
 }

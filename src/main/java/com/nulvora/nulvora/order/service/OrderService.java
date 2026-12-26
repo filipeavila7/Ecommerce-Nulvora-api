@@ -17,6 +17,8 @@ import com.nulvora.nulvora.payment.entity.Payment;
 import com.nulvora.nulvora.payment.repository.PaymentRepository;
 import com.nulvora.nulvora.payment.service.PaymentService;
 import com.nulvora.nulvora.shipment.service.ShipmentService;
+import com.nulvora.nulvora.shipmentEvent.dto.response.ShipmentEventResponse;
+import com.nulvora.nulvora.shipmentEvent.service.ShipmentEventService;
 import com.nulvora.nulvora.user.entity.User;
 import com.nulvora.nulvora.userCoupon.entity.UserCoupon;
 import com.nulvora.nulvora.userCoupon.service.UserCouponService;
@@ -51,6 +53,7 @@ public class OrderService {
     private final ShipmentService shipmentService;
     private final OrderCreationService orderCreationService;
     private final OrderFailureService orderFailureService;
+    private final ShipmentEventService shipmentEventService;
 
 
     public OrderCheckoutResponse createOrder(OrderRequest request)
@@ -201,7 +204,14 @@ public class OrderService {
                     .orElse(null);
         }
 
-        return orderMapper.toOrderDetailsResponse(order, checkoutUrl);
+        ShipmentEventResponse shipmentEventResponse = null;
+
+        if (order.getShipment() != null) {
+            shipmentEventResponse = shipmentEventService
+                    .getLatestShipmentEvent(order.getShipment().getId());
+        }
+
+        return orderMapper.toOrderDetailsResponse(order, checkoutUrl, shipmentEventResponse);
     }
 
     // Valida se o cupom pode ser aplicado

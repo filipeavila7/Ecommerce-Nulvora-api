@@ -39,7 +39,7 @@ public class ShipmentEventService {
         shipmentEventRepository.save(shipmentEvent);
     }
 
-    // get de todos os eventos de un envio
+    // get de todos os eventos de um envio
     public List<ShipmentEventResponse> getShipmentEvents(Long shipmentId) {
 
         User user = globalHelperService.getLoggedUser();
@@ -57,5 +57,23 @@ public class ShipmentEventService {
                 .stream()
                 .map(shipmentEventMapper::toResponse)
                 .toList();
+    }
+
+
+    public ShipmentEventResponse getLatestShipmentEvent(Long shipmentId) {
+
+        User user = globalHelperService.getLoggedUser();
+
+        Shipment shipment = shipmentRepository
+                .findByIdAndOrderUserId(shipmentId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Envio não encontrado."
+                ));
+
+        return shipmentEventRepository
+                .findFirstByShipmentIdOrderByOccurredAtDesc(shipment.getId())
+                .map(shipmentEventMapper::toResponse)
+                .orElse(null);
     }
 }
