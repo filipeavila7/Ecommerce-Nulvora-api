@@ -6,6 +6,7 @@ import com.nulvora.nulvora.productAttribute.entity.ProductAttribute;
 import com.nulvora.nulvora.productKeywords.entity.ProductKeyword;
 import com.nulvora.nulvora.productVariant.entity.ProductVariant;
 import com.nulvora.nulvora.promotionProduct.entity.PromotionProduct;
+import com.nulvora.nulvora.review.entity.Review;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -41,6 +42,9 @@ public class Product extends BaseEntity {
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,  orphanRemoval = true)
     private List<ProductKeyword> productKeywords = new ArrayList<>();
+
+    @OneToMany(mappedBy = "product")
+    private List<Review> reviews = new ArrayList<>();
 
     @OneToOne
     private PromotionProduct promotionProduct;

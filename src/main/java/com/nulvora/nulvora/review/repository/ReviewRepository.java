@@ -13,9 +13,6 @@ import java.util.List;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
-    Page<Review> findByProductId(Long productId);
-
-
     @Query("""
     SELECT AVG(r.rating)
     FROM Review r

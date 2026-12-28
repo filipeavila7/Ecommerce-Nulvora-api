@@ -2,7 +2,6 @@ package com.nulvora.nulvora.review.mapper;
 
 import com.nulvora.nulvora.review.dto.response.ReviewResponse;
 import com.nulvora.nulvora.review.entity.Review;
-import com.nulvora.nulvora.reviewImg.entity.ReviewImg;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
 import com.nulvora.nulvora.user.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;

@@ -22,8 +22,10 @@ public interface OrderMapper {
     @Mapping(target = "checkoutUrl", source = "checkoutUrl")
     OrderResponse toOrderResponse(Order order, String checkoutUrl);
 
+    @Mapping(target = "id", source = "order.id")
     @Mapping(target = "checkoutUrl", source = "checkoutUrl")
     @Mapping(target = "shipmentEvent", source = "shipmentEvent")
+    @Mapping(target = "status", source = "order.status")
     OrderDetailsResponse toOrderDetailsResponse(Order order, String checkoutUrl, ShipmentEventResponse shipmentEvent);
 
     @Mapping(target = "checkoutUrl", source = "checkoutUrl")

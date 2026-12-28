@@ -43,9 +43,6 @@ public class ProductVariant {
     private Product product;
 
     @OneToMany(mappedBy = "productVariant")
-    private List<Review> reviews = new ArrayList<>();
-
-    @OneToMany(mappedBy = "productVariant")
     private List<ProductImg> productImgs = new ArrayList<>();
 
     @OneToMany(mappedBy = "productVariant")

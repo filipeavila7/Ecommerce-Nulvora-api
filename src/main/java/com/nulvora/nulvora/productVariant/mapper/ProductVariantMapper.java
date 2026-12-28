@@ -25,7 +25,6 @@ public interface ProductVariantMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "sku", ignore = true)
     @Mapping(target = "product", source = "product")
-    @Mapping(target = "reviews", ignore = true)
     @Mapping(target = "productImgs", ignore = true)
     @Mapping(target = "variantAttributes", ignore = true)
     @Mapping(target = "defaultVariant", constant = "true")
@@ -57,7 +56,6 @@ public interface ProductVariantMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "product", ignore = true)
-    @Mapping(target = "reviews", ignore = true)
     @Mapping(target = "productImgs", ignore = true)
     @Mapping(target = "variantAttributes", ignore = true)
     @BeanMapping(
