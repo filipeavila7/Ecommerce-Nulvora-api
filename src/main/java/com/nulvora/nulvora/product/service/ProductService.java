@@ -28,6 +28,8 @@ import com.nulvora.nulvora.promotionProduct.entity.PromotionProduct;
 import com.nulvora.nulvora.promotionProduct.repository.PromotionProductRepository;
 import com.nulvora.nulvora.promotions.entity.Promotion;
 import com.nulvora.nulvora.promotions.service.PromotionService;
+import com.nulvora.nulvora.review.dto.response.ReviewRatingSummary;
+import com.nulvora.nulvora.review.service.ReviewService;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
 import com.nulvora.nulvora.wishListItem.service.WishListItemService;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +66,7 @@ public class ProductService {
     private final ProductPricingService productPricingService;
     private final WishListItemService wishListItemService;
     private final CategoryRepository categoryRepository;
+    private final ReviewService reviewService;
 
 
 
@@ -170,7 +173,11 @@ public class ProductService {
                         })
                         .toList();
 
-        return productMapper.toDetailsResponse(product, variants, wishListItemService.isInWishList(productId));
+        // media de avaliações
+        ReviewRatingSummary ratingSummary = reviewService.getRatingSummary(productId);
+
+        return productMapper.toDetailsResponse(product, variants, wishListItemService.isInWishList(productId),
+                ratingSummary);
     }
 
 

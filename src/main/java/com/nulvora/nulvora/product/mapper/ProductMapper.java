@@ -10,6 +10,7 @@ import com.nulvora.nulvora.productKeywords.entity.ProductKeyword;
 import com.nulvora.nulvora.productVariant.dto.response.ProductVariantDetailsResponse;
 import com.nulvora.nulvora.productVariant.entity.ProductVariant;
 import com.nulvora.nulvora.productVariant.mapper.ProductVariantMapper;
+import com.nulvora.nulvora.review.dto.response.ReviewRatingSummary;
 import org.mapstruct.*;
 import com.nulvora.nulvora.upload.utils.MediaUtils;
 
@@ -48,16 +49,14 @@ public interface ProductMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntity(ProductUpdateRequest request, @MappingTarget Product product);
 
-    // transformar Product em ProductDetailsResponse
-    @Mapping(
-            target = "productVariants",
-            source = "variants"
-    )
+    @Mapping(target = "productVariants", source = "variants")
     @Mapping(target = "categoryName", source = "product.category.name")
+    @Mapping(target = "ratingSummary", source = "ratingSummary")
     ProductDetailsResponse toDetailsResponse(
             Product product,
             List<ProductVariantDetailsResponse> variants,
-            boolean isInWishlist
+            boolean isInWishlist,
+            ReviewRatingSummary ratingSummary
     );
 
 
