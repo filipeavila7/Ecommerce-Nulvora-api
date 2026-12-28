@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,10 +20,10 @@ public class ShipmentEventController {
 
     @GetMapping("/{shipmentId}/events")
     public ResponseEntity<List<ShipmentEventResponse>> getShipmentEvents(
-            @PathVariable Long shipmentId
+            @PathVariable UUID orderId
     ) {
         return ResponseEntity.ok(
-                shipmentEventService.getShipmentEvents(shipmentId)
+                shipmentEventService.getShipmentEvents(orderId)
         );
     }
 }

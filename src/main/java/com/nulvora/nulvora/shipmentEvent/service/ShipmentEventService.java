@@ -1,6 +1,8 @@
 package com.nulvora.nulvora.shipmentEvent.service;
 
 import com.nulvora.nulvora.helper.GlobalHelperService;
+import com.nulvora.nulvora.order.entity.Order;
+import com.nulvora.nulvora.order.repository.OrderRepository;
 import com.nulvora.nulvora.shipment.entity.Shipment;
 import com.nulvora.nulvora.shipment.entity.ShipmentStatus;
 import com.nulvora.nulvora.shipment.repository.ShipmentRepository;
@@ -16,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class ShipmentEventService {
     private final GlobalHelperService globalHelperService;
     private final ShipmentRepository shipmentRepository;
     private final ShipmentEventMapper shipmentEventMapper;
+    private final OrderRepository orderRepository;
 
     // criar evento de envio
     public void createEvent(Shipment shipment, ShipmentStatus shipmentStatus, String location,
@@ -40,13 +44,19 @@ public class ShipmentEventService {
     }
 
     // get de todos os eventos de um envio
-    public List<ShipmentEventResponse> getShipmentEvents(Long shipmentId) {
+    public List<ShipmentEventResponse> getShipmentEvents(UUID orderId) {
 
         User user = globalHelperService.getLoggedUser();
 
+        Order order = orderRepository.findByUserIdAndOrderId(user.getId(), orderId)
+                .orElseThrow();
+
+        Shipment shipmentOrder = shipmentRepository.findByOrderId(order.getId())
+                .orElseThrow();
+
         // pega o envio do usuario logado
         Shipment shipment = shipmentRepository
-                .findByIdAndOrderUserId(shipmentId, user.getId())
+                .findByIdAndOrderUserId(shipmentOrder.getId(), user.getId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Envio não encontrado."
