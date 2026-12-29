@@ -6,6 +6,8 @@ O Nulvora tem como objetivo oferecer uma experiência completa de compra de prod
 
 Atualmente, a API e o frontend continuam em desenvolvimento.
 
+Repositório do frontend: https://github.com/filipeavila7/Ecommerce-Nulvora-front.git
+
 ## Tecnologias utilizadas
 
 ### Backend
