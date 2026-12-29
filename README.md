@@ -58,6 +58,7 @@ Repositório do frontend: https://github.com/filipeavila7/Ecommerce-Nulvora-fron
 - Gerenciamento dos status dos pedidos.
 - Integração com Melhor Envio para cálculo de fretes.
 - Registro e consulta de eventos de envio.
+- Reserva temporária de estoque durante o processo de compra, com controle de concorrência para evitar inconsistências e vendas acima da disponibilidade.
 
 ### Catálogo de produtos
 - Gerenciamento de produtos e categorias.
