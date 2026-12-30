@@ -13,6 +13,7 @@ public record ProductDetailsResponse(
         String name,
         String description,
         String categoryName,
+        int totalSales,
 
         @JsonFormat(pattern = "dd/MM/yyyy HH:mm:ss")
         LocalDateTime createdAt,

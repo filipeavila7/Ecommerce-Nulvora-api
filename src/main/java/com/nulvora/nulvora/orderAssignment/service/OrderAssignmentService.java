@@ -35,7 +35,7 @@ public class OrderAssignmentService {
     private final GlobalHelperService globalHelperService;
     private final OrderAssignmentMapper orderAssignedMapper;
 
-    // TODO - faltando criar os endpoints
+
     // TODO - futuramente criar notificações de ocorrência caso o prazo vence
     // TODO - a notificação deve ser enviada para o usuario atribuido do pedido e o superAdmin
 
@@ -104,7 +104,7 @@ public class OrderAssignmentService {
     }
 
     // retornar usuario admin com menos pedidos incompletos atribuidos
-    public Optional<User> findAvailableAdmin() {
+    private Optional<User> findAvailableAdmin() {
 
         // pega todods os admins
         List<User> admins = userRepository.findAllByRole(

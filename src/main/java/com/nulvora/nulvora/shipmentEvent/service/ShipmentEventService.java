@@ -49,10 +49,16 @@ public class ShipmentEventService {
         User user = globalHelperService.getLoggedUser();
 
         Order order = orderRepository.findByUserIdAndOrderId(user.getId(), orderId)
-                .orElseThrow();
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "pedido não encontrado."
+                ));
 
         Shipment shipmentOrder = shipmentRepository.findByOrderId(order.getId())
-                .orElseThrow();
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Envio não encontrado."
+                ));
 
         // pega o envio do usuario logado
         Shipment shipment = shipmentRepository

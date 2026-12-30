@@ -6,9 +6,12 @@ import com.nulvora.nulvora.order.entity.Order;
 import com.nulvora.nulvora.order.entity.OrderStatus;
 import com.nulvora.nulvora.order.repository.OrderRepository;
 import com.nulvora.nulvora.orderAssignment.service.OrderAssignmentService;
+import com.nulvora.nulvora.orderItens.entity.OrderItem;
 import com.nulvora.nulvora.payment.entity.Payment;
 import com.nulvora.nulvora.payment.entity.PaymentStatus;
 import com.nulvora.nulvora.payment.repository.PaymentRepository;
+import com.nulvora.nulvora.product.entity.Product;
+import com.nulvora.nulvora.product.service.ProductService;
 import com.nulvora.nulvora.shipment.service.ShipmentService;
 import com.nulvora.nulvora.userCoupon.service.UserCouponService;
 import com.stripe.exception.EventDataObjectDeserializationException;
@@ -22,6 +25,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
 
 // responsável por registrar o pagamento no banco.
 
@@ -34,6 +41,7 @@ public class PaymentService {
     private final UserCouponService userCouponService;
     private final ShipmentService shipmentService;
     private final OrderAssignmentService orderAssignmentService;
+    private final ProductService productService;
 
 
 
@@ -156,6 +164,7 @@ public class PaymentService {
 
         // Atualiza o Order.
         order.setStatus(OrderStatus.PAID);
+        order.setPaidAt(LocalDateTime.now());
 
         // Cria o envio.
         shipmentService.createShipment(order);
@@ -170,6 +179,9 @@ public class PaymentService {
                     order.getCoupon().getId()
             );
         }
+
+        // calcula o total de vendas dos produtos do pedido
+        productService.sumTotalSales(order);
 
         paymentRepository.save(payment);
         orderRepository.save(order);

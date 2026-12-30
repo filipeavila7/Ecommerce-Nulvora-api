@@ -4,6 +4,8 @@ import com.nulvora.nulvora.category.entity.Category;
 import com.nulvora.nulvora.category.repository.CategoryRepository;
 import com.nulvora.nulvora.category.service.CategoryService;
 import com.nulvora.nulvora.helper.GlobalHelperService;
+import com.nulvora.nulvora.order.entity.Order;
+import com.nulvora.nulvora.orderItens.entity.OrderItem;
 import com.nulvora.nulvora.product.dto.request.ProductAttributeRequest;
 import com.nulvora.nulvora.product.dto.request.ProductRequest;
 import com.nulvora.nulvora.product.dto.request.ProductUpdateRequest;
@@ -313,6 +315,25 @@ public class ProductService {
             );
 
             return toSummary(product, minorPrice, promotionalPrice, discount);
+        });
+    }
+
+    // calcular vendas totais de um produto
+    public void sumTotalSales(Order order){
+        Map<Product, Integer> salesByProduct = new HashMap<>();
+
+        for (OrderItem item : order.getOrderItems()) {
+            Product product = item.getProductVariant().getProduct();
+
+            salesByProduct.merge(
+                    product,
+                    item.getQuantity(),
+                    Integer::sum
+            );
+        }
+
+        salesByProduct.forEach((product, quantity) -> {
+            product.setTotalSales(product.getTotalSales() + quantity);
         });
     }
 

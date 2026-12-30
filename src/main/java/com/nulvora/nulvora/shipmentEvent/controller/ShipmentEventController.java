@@ -18,9 +18,9 @@ import java.util.UUID;
 public class ShipmentEventController {
     private final ShipmentEventService shipmentEventService;
 
-    @GetMapping("/{shipmentId}/events")
+    @GetMapping("/{orderId}/events")
     public ResponseEntity<List<ShipmentEventResponse>> getShipmentEvents(
-            @PathVariable UUID orderId
+            @PathVariable("orderId") UUID orderId
     ) {
         return ResponseEntity.ok(
                 shipmentEventService.getShipmentEvents(orderId)
