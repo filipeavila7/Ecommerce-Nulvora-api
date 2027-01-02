@@ -4,6 +4,7 @@ package com.nulvora.nulvora.cartItens.service;
 import com.nulvora.nulvora.cart.entity.Cart;
 import com.nulvora.nulvora.cart.repository.CartRepository;
 import com.nulvora.nulvora.cartItens.dto.request.CartItemRequest;
+import com.nulvora.nulvora.cartItens.dto.request.CartItemSelectionRequest;
 import com.nulvora.nulvora.cartItens.dto.request.CartItemUpdateRequest;
 import com.nulvora.nulvora.cartItens.dto.response.CartItemPostResponse;
 import com.nulvora.nulvora.cartItens.dto.response.CartItemResponse;
@@ -99,7 +100,7 @@ public class CartItemService {
         return cartItemMapper.toResponse(cartItemRepository.save(cartItem), subTotal);
     }
 
-    // FIXME - calcular promoção e colocar preço promocional e preço original na resposta
+
     // get de todos os itens do carrinho
     public Page<CartItemResponse> getMyCartItems(Pageable pageable){
         User loggedUser = globalHelperService.getLoggedUser();
@@ -143,7 +144,8 @@ public class CartItemService {
                     calculated.originalSubtotal(),
                     calculated.subtotal(),
                     available,
-                    reason
+                    reason,
+                    item.isSelected()
             );
 
         });
@@ -235,6 +237,39 @@ public class CartItemService {
                         "Item não encontrado"));
 
         cartItemRepository.delete(cartItem);
+    }
+
+    // selecionar ou tirar item dos selecionados
+    @Transactional
+    public void updateSelection(Long cartItemId, CartItemSelectionRequest request) {
+        User loggedUser = globalHelperService.getLoggedUser();
+
+        // pega o carrinho do usuario
+        Cart cart = cartRepository.findByUserId(loggedUser.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Carrinho não encontrado"));
+
+        // acha a relação
+        CartItem cartItem = cartItemRepository.findByIdAndCartId(cartItemId, cart.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Item não encontrado"));
+
+        // altera o selecionado
+        cartItem.setSelected(request.selected());
+
+        cartItemRepository.save(cartItem);
+    }
+
+    @Transactional
+    public void updateAllSelection(boolean selected) {
+        User loggedUser = globalHelperService.getLoggedUser();
+
+        Cart cart = cartRepository.findByUserId(loggedUser.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Carrinho não encontrado"
+                ));
+
+        cartItemRepository.updateSelectionByCartId(cart.getId(), selected);
     }
 
 

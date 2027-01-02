@@ -1,4 +1,4 @@
-package com.nulvora.nulvora.admin.dashboard.dto.projection;
+package com.nulvora.nulvora.superadmin.dashboard.dto.projection;
 
 public interface TopSellingProductProjection {
 

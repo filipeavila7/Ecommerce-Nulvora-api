@@ -1,7 +1,7 @@
-package com.nulvora.nulvora.admin.dashboard.controller;
+package com.nulvora.nulvora.superadmin.dashboard.controller;
 
-import com.nulvora.nulvora.admin.dashboard.dto.response.DashboardResponse;
-import com.nulvora.nulvora.admin.dashboard.service.DashboardService;
+import com.nulvora.nulvora.superadmin.dashboard.dto.response.DashboardResponse;
+import com.nulvora.nulvora.superadmin.dashboard.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

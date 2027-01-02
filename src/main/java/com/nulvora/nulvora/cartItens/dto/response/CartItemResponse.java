@@ -13,7 +13,7 @@ public record CartItemResponse(
         BigDecimal originalSubtotal,
         BigDecimal subtotal,
         boolean available,
-        CartItemUnavailableReason unavailableReason
-
+        CartItemUnavailableReason unavailableReason,
+        boolean selected
 ) {
 }

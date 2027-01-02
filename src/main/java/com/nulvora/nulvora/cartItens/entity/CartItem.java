@@ -25,4 +25,7 @@ public class CartItem {
     private ProductVariant productVariant;
 
     private Integer quantity;
+
+    @Column(nullable = false)
+    private boolean selected = true;
 }

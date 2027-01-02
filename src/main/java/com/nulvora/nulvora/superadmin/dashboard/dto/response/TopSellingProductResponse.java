@@ -1,4 +1,4 @@
-package com.nulvora.nulvora.admin.dashboard.dto.response;
+package com.nulvora.nulvora.superadmin.dashboard.dto.response;
 
 public record TopSellingProductResponse(
         Long productId,

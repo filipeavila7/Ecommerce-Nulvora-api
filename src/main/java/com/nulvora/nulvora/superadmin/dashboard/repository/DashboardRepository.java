@@ -1,7 +1,7 @@
-package com.nulvora.nulvora.admin.dashboard.repository;
+package com.nulvora.nulvora.superadmin.dashboard.repository;
 
-import com.nulvora.nulvora.admin.dashboard.dto.projection.SalesByCategoryProjection;
-import com.nulvora.nulvora.admin.dashboard.dto.projection.TopSellingProductProjection;
+import com.nulvora.nulvora.superadmin.dashboard.dto.projection.SalesByCategoryProjection;
+import com.nulvora.nulvora.superadmin.dashboard.dto.projection.TopSellingProductProjection;
 import com.nulvora.nulvora.order.entity.Order;
 import com.nulvora.nulvora.order.entity.OrderStatus;
 import org.springframework.data.domain.Pageable;

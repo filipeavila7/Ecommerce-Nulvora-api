@@ -1,8 +1,8 @@
 
-package com.nulvora.nulvora.admin.dashboard.service;
+package com.nulvora.nulvora.superadmin.dashboard.service;
 
-import com.nulvora.nulvora.admin.dashboard.dto.response.*;
-import com.nulvora.nulvora.admin.dashboard.repository.DashboardRepository;
+import com.nulvora.nulvora.superadmin.dashboard.dto.response.*;
+import com.nulvora.nulvora.superadmin.dashboard.repository.DashboardRepository;
 import com.nulvora.nulvora.order.entity.OrderStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;

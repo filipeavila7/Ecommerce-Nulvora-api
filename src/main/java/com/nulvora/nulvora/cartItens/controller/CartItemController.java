@@ -1,6 +1,7 @@
 package com.nulvora.nulvora.cartItens.controller;
 
 import com.nulvora.nulvora.cartItens.dto.request.CartItemRequest;
+import com.nulvora.nulvora.cartItens.dto.request.CartItemSelectionRequest;
 import com.nulvora.nulvora.cartItens.dto.request.CartItemUpdateRequest;
 import com.nulvora.nulvora.cartItens.dto.response.CartItemPostResponse;
 import com.nulvora.nulvora.cartItens.dto.response.CartItemResponse;
@@ -28,6 +29,16 @@ public class CartItemController {
         return ResponseEntity.ok(cartItemService.getMyCartItems(pageable));
     }
 
+    // atualizar item selecionado
+    @PatchMapping("/items/{cartItemId}/selection")
+    public ResponseEntity<Void> updateSelection(
+            @PathVariable Long cartItemId,
+            @RequestBody @Valid CartItemSelectionRequest request
+    ) {
+        cartItemService.updateSelection(cartItemId, request);
+        return ResponseEntity.noContent().build();
+    }
+
     // adicionar itens ao carrinho
     @PostMapping()
     public ResponseEntity<CartItemPostResponse> addItemsInCart(
@@ -46,6 +57,14 @@ public class CartItemController {
     @GetMapping("/items/quantity")
     public ResponseEntity<Integer> countCartItemsQuantity() {
         return ResponseEntity.ok(cartItemService.countCartItensQuantity());
+    }
+
+    @PatchMapping("/selection")
+    public ResponseEntity<Void> updateAllSelection(
+            @RequestBody @Valid CartItemSelectionRequest request
+    ) {
+        cartItemService.updateAllSelection(request.selected());
+        return ResponseEntity.noContent().build();
     }
 
     // atualizar quantidade de itens no carrinho

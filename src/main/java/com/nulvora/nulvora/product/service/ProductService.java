@@ -147,16 +147,18 @@ public class ProductService {
         return productRepository.findAllSummaries(pageable);
     }
 
-    // get de detalhes do produto
+    // detalhes de um produto
     public ProductDetailsResponse getProductDetails(Long productId) {
 
         Product product = globalHelperService.getActiveProductOrThrow(productId);
 
         PromotionProduct promotionProduct = promotionProductRepository
                 .findByProduct(product)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Promoção do produto não encontrada."
-                ));
+                .orElse(null);
+
+        boolean hasActivePromotion = promotionProduct != null
+                && promotionProduct.getPromotion().isActive()
+                && promotionService.isValidPromotion(promotionProduct.getPromotion().getId());
 
         List<ProductVariantDetailsResponse> variants =
                 product.getProductVariants().stream()
@@ -165,7 +167,9 @@ public class ProductService {
 
                             VariantPricing pricing = productPricingService.calculate(
                                     variant.getPrice(),
-                                    promotionProduct.getPromotion()
+                                    hasActivePromotion
+                                            ? promotionProduct.getPromotion()
+                                            : null
                             );
 
                             return productVariantMapper.toDetailsResponse(
@@ -175,11 +179,15 @@ public class ProductService {
                         })
                         .toList();
 
-        // media de avaliações
-        ReviewRatingSummary ratingSummary = reviewService.getRatingSummary(productId);
+        ReviewRatingSummary ratingSummary =
+                reviewService.getRatingSummary(productId);
 
-        return productMapper.toDetailsResponse(product, variants, wishListItemService.isInWishList(productId),
-                ratingSummary);
+        return productMapper.toDetailsResponse(
+                product,
+                variants,
+                wishListItemService.isInWishList(productId),
+                ratingSummary
+        );
     }
 
 
